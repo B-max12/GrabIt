@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AURELIS — Downloads, refined.</title>
+    <meta name="description" content="A modern, privacy-first, local-first download manager." />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <script>
+      (function() {
+        try {
+          var raw = localStorage.getItem("aurelis-ui-cache") || localStorage.getItem("aurelis-settings-web") || localStorage.getItem("aurelis-settings");
+          var s = raw ? JSON.parse(raw) : null;
+          var state = s && s.state ? s.state : s;
+          var theme = state ? state.theme : "dark";
+          var dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (dark) {
+            document.documentElement.classList.add("dark");
+          } else {
+            document.documentElement.classList.remove("dark");
+          }
+          if (state && state.density) document.documentElement.dataset.density = state.density;
+          if (state && state.animations) document.documentElement.dataset.anim = state.animations;
+        } catch(e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-background text-foreground antialiased selection:bg-accent/25">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

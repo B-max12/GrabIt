@@ -1,0 +1,48 @@
+/* AURELIS design tokens — raw HSL triplets (consumed via hsl(var(--x))). */
+:root {
+  /* Light */
+  --background: 40 20% 98%;
+  --foreground: 220 14% 12%;
+  --surface: 0 0% 100%;
+  --surface-raised: 220 14% 96%;
+  --muted: 220 14% 94%;
+  --muted-foreground: 220 9% 46%;
+  --border: 220 13% 90%;
+  --border-strong: 220 13% 80%;
+  --accent: 41 62% 44%;
+  --accent-hover: 41 62% 38%;
+  --accent-foreground: 45 40% 98%;
+  --success: 152 60% 32%;
+  --warning: 35 85% 40%;
+  --danger: 0 68% 48%;
+  --info: 206 75% 42%;
+  --ring: 41 62% 44%;
+  --chart-accent: 41 62% 44%;
+  --chart-grid: 220 13% 88%;
+  --radius: 0.75rem;
+  --row-pad: 0.75rem;
+}
+
+html.dark {
+  /* Dark (default) */
+  --background: 228 10% 5.5%;
+  --foreground: 213 14% 93%;
+  --surface: 228 9% 9%;
+  --surface-raised: 228 8% 12%;
+  --muted: 228 8% 13%;
+  --muted-foreground: 222 9% 57%;
+  --border: 228 8% 16%;
+  --border-strong: 228 8% 26%;
+  --accent: 43 62% 62%;
+  --accent-hover: 43 62% 68%;
+  --accent-foreground: 40 45% 10%;
+  --success: 152 52% 52%;
+  --warning: 38 92% 60%;
+  --danger: 0 74% 64%;
+  --info: 199 80% 64%;
+  --ring: 43 62% 62%;
+  --chart-accent: 43 62% 62%;
+  --chart-grid: 228 8% 20%;
+}
+
+html[data-density="compact"] { --row-pad: 0.375rem; }

@@ -1,0 +1,16 @@
+pub const URL_INVALID: &str = "ERR_URL_INVALID";
+pub const HOST_UNREACHABLE: &str = "ERR_HOST_UNREACHABLE";
+pub const TLS_ERROR: &str = "ERR_TLS_ERROR";
+pub const AUTH_REQUIRED: &str = "ERR_AUTH_REQUIRED";
+pub const HTTP_FORBIDDEN: &str = "ERR_HTTP_FORBIDDEN";
+pub const HTTP_NOT_FOUND: &str = "ERR_HTTP_NOT_FOUND";
+pub const HTTP_SERVER_ERROR: &str = "ERR_HTTP_SERVER_ERROR";
+pub const NO_SPACE_LEFT: &str = "ERR_NO_SPACE_LEFT";
+pub const FILE_LOCKED: &str = "ERR_FILE_LOCKED";
+pub const FILE_CORRUPT: &str = "ERR_FILE_CORRUPT";
+pub const CHECKSUM_MISMATCH: &str = "ERR_CHECKSUM_MISMATCH";
+pub const CANCELLED_BY_USER: &str = "ERR_CANCELLED_BY_USER";
+pub const TIMEOUT: &str = "ERR_TIMEOUT";
+pub const DATABASE_ERROR: &str = "ERR_DATABASE";
+pub const IO_ERROR: &str = "ERR_IO";
+pub const UNKNOWN: &str = "ERR_UNKNOWN";
