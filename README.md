@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="public/icons/grabit-logo.png" alt="Grabit Logo" width="128" height="128" />
+  <img src="https://github.com/B-max12/GrabIt/blob/9ca471d7cc69df8ec1832cde9c3fb742f99a28eb/images/GrabIt.png" alt="Grabit Logo" width="128" height="128" />
   <h1>Grabit</h1>
   <p><strong>Downloads, refined. Modern, local-first download manager.</strong></p>
   <p>Engineered with Tauri 2, React, TypeScript, and high-performance Rust.</p>
