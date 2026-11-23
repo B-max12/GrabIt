@@ -1,8 +1,13 @@
 <div align="center">
- 
-  <h1>Aurelis</h1>
-  <p><strong>Downloads, refined.</strong></p>
-  <p>A modern, privacy-first, local-first download manager engineered with Tauri 2, React, TypeScript, and Rust.</p>
+  <img src="public/icons/grabit-logo.png" alt="Grabit Logo" width="128" height="128" />
+  <h1>Grabit</h1>
+  <p><strong>Downloads, refined. Modern, local-first download manager.</strong></p>
+  <p>Engineered with Tauri 2, React, TypeScript, and high-performance Rust.</p>
+  <p>
+    <a href="https://github.com/B-max12/GrabIt">GitHub</a> •
+    <a href="https://aurlabs.online/">Documentation</a> •
+    <a href="https://github.com/B-max12/GrabIt/issues">Report Issue</a>
+  </p>
 </div>
 
 ---
@@ -11,8 +16,9 @@
 
 - **Zero Telemetry Guarantee**: No tracking, no phone-home pings, no analytics, no external third-party calls. Ever.
 - **Local-First Reliability**: Complete offline-first state persistence in SQLite with Write-Ahead Logging (WAL) and strict ACID durability.
-- **Refined Aesthetics**: Thoughtful, calm, dark-first UI crafted with custom HSL design tokens, micro-interactions, responsive typography, and curated palettes (*Aureate, Celadon, Fjord, Dusk*).
-- **High-Performance Rust Core**: Multi-connection streaming engine, atomic `.aurelis.part` writes, checksum verification (SHA-256, SHA-1, MD5), and dynamic speed throttling.
+- **Ultra-Fast Multi-Chunk Engine**: Multi-connection parallel chunk downloading, adaptive work-stealing, and IDM-style fragment acceleration.
+- **Universal 1,800+ Site Support**: Deep media extraction for YouTube, TikTok, Reddit, Vimeo, Scribd, GitHub, Google Drive, HuggingFace, and hundreds more.
+- **Refined Aesthetics**: Thoughtful dark-first UI crafted with custom HSL design tokens, micro-interactions, responsive typography, and curated palettes (*Aureate, Celadon, Fjord, Dusk*).
 
 ---
 
@@ -112,15 +118,26 @@ cd src-tauri && cargo test
 
 ---
 
+## ✦ Documentation & Guides
+
+- [System Architecture](docs/ARCHITECTURE.md) — Comprehensive technical design of the Rust engine, chunk streaming, and SQLite storage.
+- [User Guide](docs/USER_GUIDE.md) — Walkthrough on managing downloads, scheduling queues, and stream quality extraction.
+- [Browser Extension Guide](docs/EXTENSION_GUIDE.md) — Integration instructions for Chrome, Edge, and Firefox.
+- [Privacy Policy](PRIVACY.md) — Complete details on our local-first, zero-telemetry architecture.
+
+---
+
 ## ✦ Privacy Pledge
 
 Aurelis is engineered with zero telemetry.
 - No network requests are made other than the URLs you explicitly download.
 - All download metadata, history, and preferences remain local in your SQLite database.
 - Settings exports and imports are plain JSON files stored on your local drive.
+- Full details available in [PRIVACY.md](PRIVACY.md).
 
 ---
 
-## ✦ License
+## ✦ License & Repository
 
-MIT License. See [LICENSE](LICENSE) for details.
+- **Repository**: [https://github.com/B-max12/Aurelis](https://github.com/B-max12/Aurelis)
+- **License**: MIT License. See [LICENSE](LICENSE) for details. © 2026 B-max12 and Aurelis Contributors.
