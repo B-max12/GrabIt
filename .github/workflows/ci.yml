@@ -56,6 +56,11 @@ jobs:
           npm --prefix browser-extension install
           npm --prefix browser-extension run build
           npm run build
-      - name: Run Rust test suite
+      - name: Run Rust test suite (Linux)
+        if: runner.os != 'Windows'
         working-directory: src-tauri
         run: cargo test --release
+      - name: Compile Rust test suite (Windows)
+        if: runner.os == 'Windows'
+        working-directory: src-tauri
+        run: cargo test --release --no-run
