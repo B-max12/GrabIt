@@ -42,7 +42,7 @@ jobs:
           cargo build --manifest-path src-tauri/Cargo.toml --release --bin grabit-host
           New-Item -ItemType Directory -Force -Path src-tauri/binaries | Out-Null
           Copy-Item src-tauri/target/release/grabit-host.exe src-tauri/binaries/grabit-host-x86_64-pc-windows-msvc.exe
-          npx tauri build --bundles nsis,msi --ignore-version-mismatches
+          npx tauri build --bundles nsis --ignore-version-mismatches
 
       - name: Verify Windows Rust test compilation
         working-directory: src-tauri
@@ -60,7 +60,6 @@ jobs:
           Compress-Archive -Path $stage -DestinationPath "$outDir/grabit-$tag-windows-x86_64-portable.zip" -Force
           Remove-Item -Recurse -Force $stage
           Get-ChildItem src-tauri/target/release/bundle/nsis/*.exe | ForEach-Object { Copy-Item $_.FullName "$outDir/" }
-          Get-ChildItem src-tauri/target/release/bundle/msi/*.msi | ForEach-Object { Copy-Item $_.FullName "$outDir/" }
 
       - uses: actions/upload-artifact@v4
         with:
