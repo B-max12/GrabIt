@@ -407,6 +407,7 @@ pub fn run() {
             commands::ping,
             commands::check_disk_space,
             commands::get_disk_info,
+            commands::check_for_updates,
             commands::open_downloads_folder,
             commands::open_download_file,
             commands::reveal_download_file,

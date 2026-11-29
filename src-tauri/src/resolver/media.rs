@@ -200,21 +200,24 @@ impl Resolver for MediaResolver {
 
         let url_str = input.url.to_string();
 
+        let mut cmd = Command::new(&ytdlp);
+        #[cfg(windows)]
+        cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW
+        cmd.arg("-J")
+            .arg("--no-playlist")
+            .arg("--no-warnings")
+            .arg("--skip-download")
+            .arg("--extractor-args")
+            .arg("youtubetab:skip=authcheck")
+            .arg("--socket-timeout")
+            .arg("15")
+            .arg(&url_str)
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+
         let output = tokio::time::timeout(
             std::time::Duration::from_secs(30),
-            Command::new(&ytdlp)
-                .arg("-J")
-                .arg("--no-playlist")
-                .arg("--no-warnings")
-                .arg("--skip-download")
-                .arg("--extractor-args")
-                .arg("youtubetab:skip=authcheck")
-                .arg("--socket-timeout")
-                .arg("15")
-                .arg(&url_str)
-                .stdout(Stdio::piped())
-                .stderr(Stdio::piped())
-                .output(),
+            cmd.output(),
         )
         .await
         .map_err(|_| GrabitError::Custom {

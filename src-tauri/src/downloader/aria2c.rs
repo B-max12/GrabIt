@@ -43,6 +43,8 @@ pub async fn execute_aria2c_download(
     let split_mb = settings.aria2_split_size_mb.clamp(1, 50);
 
     let mut cmd = Command::new(&bin_path);
+    #[cfg(windows)]
+    cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW
     cmd.arg("-d")
         .arg(&dest_dir)
         .arg("-o")

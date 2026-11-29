@@ -97,6 +97,11 @@ async function gatherHeaders(targetUrl: string, referrer?: string): Promise<Reco
   }
   if (referrer && /^https?:\/\//i.test(referrer)) {
     headers["Referer"] = referrer;
+    try {
+      headers["Origin"] = new URL(referrer).origin;
+    } catch {
+      /* ignore */
+    }
   }
   try {
     if (ext.cookies && /^https?:\/\//i.test(targetUrl)) {
@@ -175,6 +180,8 @@ function updateBadge(tabId: number) {
   }
 }
 
+const parsedHlsMasters = new Set<string>();
+
 function addCapturedTabStream(tabId: number, entry: TabStreamEntry) {
   if (tabId < 0) return;
   let map = tabStreams.get(tabId);
@@ -182,12 +189,90 @@ function addCapturedTabStream(tabId: number, entry: TabStreamEntry) {
     map = new Map<string, TabStreamEntry>();
     tabStreams.set(tabId, map);
   }
-  if (!map.has(entry.url) && map.size >= 30) {
+  if (!map.has(entry.url) && map.size >= 40) {
     const oldestKey = map.keys().next().value;
     if (oldestKey) map.delete(oldestKey);
   }
   map.set(entry.url, entry);
   updateBadge(tabId);
+  try {
+    ext.tabs?.sendMessage?.(tabId, { type: "ext.streamDetected", count: map.size, stream: entry }, () => {
+      void chrome.runtime.lastError;
+    });
+  } catch {
+    /* content script may not be ready */
+  }
+}
+
+async function parseHlsMasterVariants(
+  tabId: number,
+  masterUrl: string,
+  frameId: number,
+  referrer?: string
+): Promise<void> {
+  if (parsedHlsMasters.has(masterUrl)) return;
+  parsedHlsMasters.add(masterUrl);
+  if (parsedHlsMasters.size > 200) parsedHlsMasters.clear();
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    const res = await fetch(masterUrl, { signal: controller.signal, credentials: "include" });
+    clearTimeout(timer);
+    if (!res.ok) return;
+    const text = await res.text();
+    if (!text.includes("#EXT-X-STREAM-INF")) return;
+
+    const lines = text.split(/\r?\n/);
+    const variants: Array<{ url: string; height: number; bandwidth: number; label: string }> = [];
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line.startsWith("#EXT-X-STREAM-INF:")) continue;
+      let nextUri = "";
+      for (let j = i + 1; j < lines.length; j++) {
+        const candidate = lines[j].trim();
+        if (candidate && !candidate.startsWith("#")) {
+          nextUri = candidate;
+          break;
+        }
+      }
+      if (!nextUri) continue;
+      let resolvedUrl: string;
+      try {
+        resolvedUrl = new URL(nextUri, masterUrl).href;
+      } catch {
+        continue;
+      }
+      const resMatch = line.match(/RESOLUTION=(\d+)x(\d+)/i);
+      const bwMatch = line.match(/BANDWIDTH=(\d+)/i);
+      const height = resMatch ? parseInt(resMatch[2], 10) : 0;
+      const bandwidth = bwMatch ? parseInt(bwMatch[1], 10) : 0;
+      const qualityTag = height > 0 ? `${height}p` : bandwidth > 0 ? `${Math.round(bandwidth / 1000)}k` : "Stream";
+      variants.push({
+        url: resolvedUrl,
+        height,
+        bandwidth,
+        label: `HLS ${qualityTag}`,
+      });
+    }
+
+    variants.sort((a, b) => (b.height - a.height) || (b.bandwidth - a.bandwidth));
+    for (const v of variants.slice(0, 4)) {
+      addCapturedTabStream(tabId, {
+        url: v.url,
+        kind: "video",
+        type: "hls",
+        label: v.label,
+        ext: "mp4",
+        filename: cleanNameFromUrl(v.url, `Video ${v.label}.mp4`),
+        frameId,
+        referrer,
+        timestamp: Date.now(),
+      });
+    }
+  } catch {
+    /* ignore CORS or transient fetch errors on master playlist */
+  }
 }
 
 // 1. Setup context menus + heartbeat alarm
@@ -304,8 +389,11 @@ if (ext.webRequest?.onHeadersReceived) {
       if (!url || !/^https?:\/\//i.test(url) || isLocalUrl(url)) return;
 
       const lowerUrl = url.toLowerCase().split("?")[0];
-      // Skip HLS/DASH micro-segments
-      if (/\.(ts|m4s|vtt|key|srt)$/i.test(lowerUrl)) return;
+      const lowerFullUrl = url.toLowerCase();
+      // Skip HLS/DASH micro-segments & byte-range chunks
+      if (/\.(ts|m4s|vtt|key|srt|cmfv|cmfa)$/i.test(lowerUrl)) return;
+      if (/[?&](range|sq|seg|chunk)=/i.test(lowerFullUrl) && !lowerUrl.endsWith(".m3u8") && !lowerUrl.endsWith(".mpd")) return;
+      if (/\/(seg|chunk|fragment|init)[-_]?\d*\.(mp4|m4a|webm)$/i.test(lowerUrl)) return;
 
       let contentType = "";
       let contentLength = 0;
@@ -343,7 +431,7 @@ if (ext.webRequest?.onHeadersReceived) {
         label = `Video (${fileExt.toUpperCase()})`;
       } else if (
         contentType.startsWith("audio/") ||
-        /\.(mp3|m4a|flac|opus|wav)$/i.test(lowerUrl)
+        /\.(mp3|m4a|flac|opus|wav|aac|ogg)$/i.test(lowerUrl)
       ) {
         if (lowerUrl.includes("youtube.com/s/") || lowerUrl.includes("/search/audio/")) return;
         if (contentLength > 0 && contentLength < 150_000) return;
@@ -356,6 +444,7 @@ if (ext.webRequest?.onHeadersReceived) {
       if (!type) return;
 
       const meta = details as unknown as { initiator?: string; documentUrl?: string };
+      const referrer = meta.documentUrl || meta.initiator;
       addCapturedTabStream(details.tabId, {
         url,
         kind,
@@ -365,9 +454,13 @@ if (ext.webRequest?.onHeadersReceived) {
         filename: cleanNameFromUrl(url, `Stream ${Date.now()}.${fileExt}`),
         sizeBytes: contentLength > 0 ? contentLength : undefined,
         frameId: details.frameId,
-        referrer: meta.documentUrl || meta.initiator,
+        referrer,
         timestamp: Date.now(),
       });
+
+      if (type === "hls") {
+        void parseHlsMasterVariants(details.tabId, url, details.frameId, referrer);
+      }
     },
     { urls: ["<all_urls>"] },
     ["responseHeaders"]

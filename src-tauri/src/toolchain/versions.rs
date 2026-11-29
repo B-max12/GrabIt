@@ -5,9 +5,12 @@ use std::time::Duration;
 use tokio::process::Command;
 
 pub async fn get_local_ytdlp_version(path: &Path) -> Option<String> {
+    let mut cmd = Command::new(path);
+    #[cfg(windows)]
+    cmd.creation_flags(0x08000000);
     let output = tokio::time::timeout(
         Duration::from_secs(4),
-        Command::new(path).arg("--version").output(),
+        cmd.arg("--version").output(),
     )
     .await
     .ok()?
@@ -23,9 +26,12 @@ pub async fn get_local_ytdlp_version(path: &Path) -> Option<String> {
 }
 
 pub async fn get_local_ffmpeg_version(path: &Path) -> Option<String> {
+    let mut cmd = Command::new(path);
+    #[cfg(windows)]
+    cmd.creation_flags(0x08000000);
     let output = tokio::time::timeout(
         Duration::from_secs(4),
-        Command::new(path).arg("-version").output(),
+        cmd.arg("-version").output(),
     )
     .await
     .ok()?

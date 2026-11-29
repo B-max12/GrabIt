@@ -77,6 +77,8 @@ async fn run_ytdlp_pass(
     opts: &YtdlpRunOptions<'_>,
 ) -> Result<PassOutcome> {
     let mut cmd = tokio::process::Command::new(opts.ytdlp_bin);
+    #[cfg(windows)]
+    cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW
     cmd.arg(opts.target_url);
     cmd.arg("-o").arg(opts.dest_str);
     cmd.arg("--newline");

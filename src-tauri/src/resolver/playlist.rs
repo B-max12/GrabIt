@@ -68,6 +68,8 @@ pub async fn analyze_playlist(url: &str) -> Result<PlaylistInfo> {
     }
 
     let mut cmd = Command::new(&ytdlp);
+    #[cfg(windows)]
+    cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW
     cmd.arg("-J");
     cmd.arg("--flat-playlist");
     cmd.arg("--no-warnings");

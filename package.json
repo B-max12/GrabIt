@@ -2,7 +2,7 @@
   "name": "grabit",
   "type": "module",
   "private": true,
-  "version": "2.7.1",
+  "version": "2.8.0",
   "description": "Downloads, refined. A modern, privacy-first, local-first download manager.",
   "scripts": {
     "dev": "vite",

@@ -1,8 +1,10 @@
 {
   "manifest_version": 3,
   "name": "Grabit",
-  "version": "2.7.1",
-  "description": "Downloads, refined. Auto-catch downloads, deep stream sniffer & 1,800+ sites with Grabit.",
+  "version": "2.8.0",
+  "author": "B-max12",
+  "homepage_url": "https://aurlabs.online/",
+  "description": "Downloads, refined. Auto-catch downloads, universal HLS/DASH stream sniffer & 1,800+ sites with Grabit.",
   "icons": {
     "16": "icons/icon-16.png",
     "48": "icons/icon-48.png",
@@ -11,7 +13,10 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "grabit@aurlabs.online",
-      "strict_min_version": "115.0"
+      "strict_min_version": "115.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
     }
   },
   "permissions": [

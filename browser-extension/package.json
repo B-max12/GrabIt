@@ -1,12 +1,13 @@
 {
   "name": "grabit-browser-extension",
   "private": true,
-  "version": "2.7.1",
+  "version": "2.8.0",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
     "build:chrome": "node build.mjs chrome",
     "build:firefox": "node build.mjs firefox",
+    "package:stores": "node build.mjs all --store",
     "key:setup": "node scripts/setup-extension-key.mjs",
     "typecheck": "tsc --noEmit",
     "test": "../node_modules/.bin/vitest run --root ."

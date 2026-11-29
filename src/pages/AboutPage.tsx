@@ -1,5 +1,17 @@
 import { useEffect, useState } from "react";
-import { BookOpen, ExternalLink, Flag, Github, ScrollText, Shield } from "lucide-react";
+import {
+  BookOpen,
+  CheckCircle2,
+  Download,
+  ExternalLink,
+  Flag,
+  Github,
+  Loader2,
+  RefreshCw,
+  ScrollText,
+  Shield,
+  Sparkles,
+} from "lucide-react";
 import { Logo } from "@/components/common/Logo";
 import { PageContainer } from "@/components/common/PageContainer";
 import { Button } from "@/components/ui/button";
@@ -11,6 +23,20 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { isTauri, tauriInvoke } from "@/services/tauri";
+import { startDownload } from "@/services/downloadService";
+import { formatBytes } from "@/utils/formatBytes";
+
+interface UpdateCheckResult {
+  currentVersion: string;
+  latestVersion: string;
+  updateAvailable: boolean;
+  releaseUrl: string;
+  releaseNotes: string;
+  assetName?: string | null;
+  assetUrl?: string | null;
+  assetSize?: number | null;
+  publishedAt?: string | null;
+}
 
 const REPO_URL = "https://github.com/B-max12/GrabIt";
 const DOCS_URL = "https://aurlabs.online/";
@@ -36,16 +62,54 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.`;
 
 export default function AboutPage() {
-  const [version, setVersion] = useState<string>("2.7.0");
+  const [version, setVersion] = useState<string>("2.8.0");
   const [modalContent, setModalContent] = useState<{ title: string; text: string; link: string } | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateInfo, setUpdateInfo] = useState<UpdateCheckResult | null>(null);
+  const [updateError, setUpdateError] = useState<string | null>(null);
+  const [downloadingUpdate, setDownloadingUpdate] = useState(false);
+  const [updateQueued, setUpdateQueued] = useState(false);
 
   useEffect(() => {
     if (isTauri()) {
       tauriInvoke<{ name: string; version: string }>("get_app_info")
         .then((info) => setVersion(info.version))
-        .catch(() => setVersion("2.7.0"));
+        .catch(() => setVersion("2.8.0"));
     }
   }, []);
+
+  const handleCheckUpdates = async () => {
+    setCheckingUpdate(true);
+    setUpdateError(null);
+    setUpdateQueued(false);
+    try {
+      const res = await tauriInvoke<UpdateCheckResult>("check_for_updates");
+      setUpdateInfo(res);
+    } catch (err) {
+      setUpdateError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setCheckingUpdate(false);
+    }
+  };
+
+  const handleDownloadUpdate = async () => {
+    if (!updateInfo?.assetUrl) {
+      if (updateInfo?.releaseUrl) openLink(updateInfo.releaseUrl);
+      return;
+    }
+    setDownloadingUpdate(true);
+    try {
+      await startDownload({
+        url: updateInfo.assetUrl,
+        filename: updateInfo.assetName || `Grabit-${updateInfo.latestVersion}`,
+      });
+      setUpdateQueued(true);
+    } catch {
+      openLink(updateInfo.releaseUrl);
+    } finally {
+      setDownloadingUpdate(false);
+    }
+  };
 
   const openLink = (href: string) => {
     window.open(href, "_blank", "noreferrer");
@@ -63,7 +127,21 @@ export default function AboutPage() {
           <p className="mt-1 text-xs font-mono text-muted-foreground/70">Version {version}</p>
         </div>
 
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
+        <div className="mt-2 flex flex-wrap justify-center gap-2">
+          <Button
+            variant="default"
+            size="sm"
+            className="gap-2 text-xs"
+            disabled={checkingUpdate}
+            onClick={handleCheckUpdates}
+          >
+            {checkingUpdate ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <RefreshCw className="h-3.5 w-3.5" />
+            )}
+            {checkingUpdate ? "Checking..." : "Check for Updates"}
+          </Button>
           <Button
             variant="outline"
             size="sm"
@@ -126,6 +204,69 @@ export default function AboutPage() {
             License
           </Button>
         </div>
+
+        {updateError && (
+          <div className="mt-2 max-w-lg w-full rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-left text-xs text-destructive">
+            Could not check for updates: {updateError}
+          </div>
+        )}
+
+        {updateInfo && (
+          <div className="mt-2 max-w-lg w-full rounded-xl border border-border bg-surface-raised/70 p-4 text-left text-xs space-y-2.5">
+            {updateInfo.updateAvailable ? (
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 font-medium text-foreground">
+                    <Sparkles className="h-4 w-4 text-accent" />
+                    <span>Grabit v{updateInfo.latestVersion} is available!</span>
+                  </div>
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    Current: v{updateInfo.currentVersion}
+                  </span>
+                </div>
+                {updateInfo.assetName && (
+                  <p className="text-[11px] text-muted-foreground">
+                    Package: <span className="font-mono text-foreground">{updateInfo.assetName}</span>
+                    {updateInfo.assetSize ? ` (${formatBytes(updateInfo.assetSize)})` : ""}
+                  </p>
+                )}
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Button
+                    size="sm"
+                    className="gap-1.5 text-xs"
+                    disabled={downloadingUpdate || updateQueued}
+                    onClick={handleDownloadUpdate}
+                  >
+                    {downloadingUpdate ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Download className="h-3.5 w-3.5" />
+                    )}
+                    {updateQueued
+                      ? "Downloading in Grabit..."
+                      : downloadingUpdate
+                      ? "Starting..."
+                      : "Download Update"}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-1.5 text-xs"
+                    onClick={() => openLink(updateInfo.releaseUrl)}
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    View Release Notes
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <div className="flex items-center gap-2 text-emerald-400 font-medium">
+                <CheckCircle2 className="h-4 w-4" />
+                <span>You are running the latest version (v{updateInfo.currentVersion}).</span>
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="mt-8 max-w-lg rounded-xl border border-border bg-surface-raised/50 p-6 text-left text-xs text-muted-foreground leading-relaxed space-y-3">
           <p>

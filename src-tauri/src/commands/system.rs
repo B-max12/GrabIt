@@ -187,3 +187,118 @@ pub async fn pick_folder(app: AppHandle) -> Result<Option<String>> {
     Ok(picked.and_then(|p| p.into_path().ok()).map(|pb| pb.to_string_lossy().to_string()))
 }
 
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateCheckResult {
+    pub current_version: String,
+    pub latest_version: String,
+    pub update_available: bool,
+    pub release_url: String,
+    pub release_notes: String,
+    pub asset_name: Option<String>,
+    pub asset_url: Option<String>,
+    pub asset_size: Option<u64>,
+    pub published_at: Option<String>,
+}
+
+fn parse_semver_tuple(v: &str) -> (u64, u64, u64) {
+    let clean = v.trim().trim_start_matches(['v', 'V']);
+    let mut parts = clean
+        .split(['.', '-', '+'])
+        .filter_map(|p| p.parse::<u64>().ok());
+    (
+        parts.next().unwrap_or(0),
+        parts.next().unwrap_or(0),
+        parts.next().unwrap_or(0),
+    )
+}
+
+fn is_newer_version(current: &str, latest: &str) -> bool {
+    parse_semver_tuple(latest) > parse_semver_tuple(current)
+}
+
+#[derive(serde::Deserialize)]
+struct GhReleaseAsset {
+    name: String,
+    browser_download_url: String,
+    size: u64,
+}
+
+#[derive(serde::Deserialize)]
+struct GhRelease {
+    tag_name: String,
+    html_url: String,
+    body: Option<String>,
+    published_at: Option<String>,
+    #[serde(default)]
+    assets: Vec<GhReleaseAsset>,
+}
+
+#[tauri::command]
+pub async fn check_for_updates() -> Result<UpdateCheckResult> {
+    let current_version = env!("CARGO_PKG_VERSION").to_string();
+    let client = reqwest::Client::builder()
+        .connect_timeout(std::time::Duration::from_secs(10))
+        .timeout(std::time::Duration::from_secs(15))
+        .user_agent(format!("Grabit/{}", current_version))
+        .build()?;
+
+    let resp = client
+        .get("https://api.github.com/repos/B-max12/GrabIt/releases/latest")
+        .header("Accept", "application/vnd.github+json")
+        .send()
+        .await?;
+
+    if !resp.status().is_success() {
+        return Err(GrabitError::Custom {
+            code: "ERR_UPDATE_CHECK".into(),
+            message: format!("GitHub API returned HTTP {}", resp.status()),
+        });
+    }
+
+    let body = resp.text().await?;
+    let release: GhRelease = serde_json::from_str(&body).map_err(|e| GrabitError::Custom {
+        code: "ERR_UPDATE_PARSE".into(),
+        message: format!("Failed to parse release info: {}", e),
+    })?;
+
+    let latest_version = release.tag_name.trim_start_matches(['v', 'V']).to_string();
+    let update_available = is_newer_version(&current_version, &latest_version);
+
+    let os = std::env::consts::OS;
+    let preferred_asset = release.assets.iter().find(|a| {
+        let n = a.name.to_lowercase();
+        match os {
+            "windows" => n.ends_with("-setup.exe") || n.ends_with(".msi") || (n.contains("windows") && n.ends_with(".zip")),
+            "macos" => n.ends_with(".dmg") || n.contains("macos"),
+            _ => n.ends_with(".appimage") || n.ends_with(".deb") || (n.contains("linux") && n.ends_with(".tar.gz")),
+        }
+    });
+
+    Ok(UpdateCheckResult {
+        current_version,
+        latest_version,
+        update_available,
+        release_url: release.html_url,
+        release_notes: release.body.unwrap_or_default(),
+        asset_name: preferred_asset.map(|a| a.name.clone()),
+        asset_url: preferred_asset.map(|a| a.browser_download_url.clone()),
+        asset_size: preferred_asset.map(|a| a.size),
+        published_at: release.published_at,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn semver_comparison_works() {
+        assert!(is_newer_version("2.7.1", "2.8.0"));
+        assert!(is_newer_version("2.7.1", "v2.8.0"));
+        assert!(is_newer_version("2.7.1", "3.0.0"));
+        assert!(!is_newer_version("2.8.0", "2.8.0"));
+        assert!(!is_newer_version("2.8.0", "2.7.1"));
+    }
+}
+

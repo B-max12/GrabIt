@@ -4,8 +4,31 @@ import { execFileSync } from "node:child_process";
 import { join, resolve } from "node:path";
 
 const argTarget = process.argv[2];
+const storeMode = process.argv.includes("--store");
 const targets =
   argTarget === "firefox" ? ["firefox"] : argTarget === "chrome" ? ["chrome"] : ["chrome", "firefox"];
+
+const pythonCmd = process.platform === "win32" ? "python" : "python3";
+
+function zipDirectory(srcDir, dstZip) {
+  execFileSync(
+    pythonCmd,
+    [
+      "-c",
+      `import os, sys, zipfile
+src_dir, dst_zip = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(dst_zip, 'w', zipfile.ZIP_DEFLATED) as zf:
+    for root, _, files in os.walk(src_dir):
+        for f in sorted(files):
+            full = os.path.join(root, f)
+            rel = os.path.relpath(full, src_dir)
+            zf.write(full, rel)`,
+      srcDir,
+      dstZip,
+    ],
+    { stdio: "inherit" }
+  );
+}
 
 async function buildBundle() {
   for (const target of targets) {
@@ -52,23 +75,33 @@ async function buildBundle() {
   for (const target of targets) {
     const outDir = resolve(`dist-${target}`);
     const zipPath = join(resourcesDir, `ext-${target}.zip`);
-    execFileSync(
-      "python3",
-      [
-        "-c",
-        `import os, sys, zipfile
-src_dir, dst_zip = sys.argv[1], sys.argv[2]
-with zipfile.ZipFile(dst_zip, 'w', zipfile.ZIP_DEFLATED) as zf:
-    for root, _, files in os.walk(src_dir):
-        for f in sorted(files):
-            full = os.path.join(root, f)
-            rel = os.path.relpath(full, src_dir)
-            zf.write(full, rel)`,
-        outDir,
-        zipPath,
-      ],
-      { stdio: "inherit" }
-    );
+    zipDirectory(outDir, zipPath);
+  }
+
+  if (storeMode) {
+    const storeDir = resolve("dist-store");
+    rmSync(storeDir, { recursive: true, force: true });
+    mkdirSync(storeDir, { recursive: true });
+
+    for (const target of targets) {
+      const stageDir = join(storeDir, `stage-${target}`);
+      cpSync(resolve(`dist-${target}`), stageDir, { recursive: true });
+      const manifestPath = join(stageDir, "manifest.json");
+      const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+      if (target === "chrome") {
+        // Chrome Web Store rejects uploads containing a hardcoded "key" field
+        delete manifest.key;
+      }
+      writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+      const version = manifest.version || "2.8.0";
+      const outName =
+        target === "chrome"
+          ? `grabit-chrome-webstore-v${version}.zip`
+          : `grabit-firefox-amo-v${version}.zip`;
+      zipDirectory(stageDir, join(storeDir, outName));
+      rmSync(stageDir, { recursive: true, force: true });
+    }
+    console.log(`Packaged Store submissions -> ${storeDir}`);
   }
 
   console.log(`Built Grabit extensions (${targets.join(", ")}) -> dist-* & src-tauri/resources/ext-*.zip`);

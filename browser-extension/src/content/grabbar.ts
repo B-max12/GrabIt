@@ -553,41 +553,6 @@ async function loadAndDisplayQualities() {
           },
         },
       ];
-
-      // Add captured streams (both in-page interceptor and background webRequest cross-frame sniffer)
-      const bgStreamsRes = (await sendMessage({ type: "ext.getTabStreams" }).catch(() => null)) as
-        | { streams?: Array<{ url: string; kind: string; type: string; label: string; sizeBytes?: number }> }
-        | null;
-      const mergedStreams: Array<{ url: string; kind: string; type: string; label: string; sizeBytes?: number }> = [];
-      const seenStreamUrls = new Set<string>();
-      for (const s of bgStreamsRes?.streams ?? []) {
-        if (!seenStreamUrls.has(s.url)) {
-          seenStreamUrls.add(s.url);
-          mergedStreams.push(s);
-        }
-      }
-      for (const c of getCapturedStreams()) {
-        if (!seenStreamUrls.has(c.url)) {
-          seenStreamUrls.add(c.url);
-          mergedStreams.push(c);
-        }
-      }
-      for (const c of mergedStreams.slice(0, 4)) {
-        options.unshift({
-          id: `stream_${c.type}_${options.length}`,
-          label: c.label,
-          badge: c.type.toUpperCase(),
-          container: c.type.toUpperCase(),
-          detail: "Captured Network Stream",
-          sizeText: formatBytesSimple(c.sizeBytes),
-          formatSource:
-            c.type === "hls"
-              ? { kind: "hls", playlistUrl: c.url }
-              : c.type === "dash"
-              ? { kind: "dash", mpdUrl: c.url, representationId: "" }
-              : { kind: "direct", url: c.url },
-        });
-      }
     } else if (currentTarget.isAudio) {
       options = [
         {
@@ -630,6 +595,49 @@ async function loadAndDisplayQualities() {
         },
       ];
     }
+  }
+
+  // 3. Always merge live sniffed HLS / DASH / Direct network streams (cross-iframe + in-page)
+  try {
+    const bgStreamsRes = (await sendMessage({ type: "ext.getTabStreams" }).catch(() => null)) as
+      | { streams?: Array<{ url: string; kind: string; type: string; label: string; sizeBytes?: number }> }
+      | null;
+    const mergedStreams: Array<{ url: string; kind: string; type: string; label: string; sizeBytes?: number }> = [];
+    const seenStreamUrls = new Set<string>();
+    for (const s of bgStreamsRes?.streams ?? []) {
+      if (s.url && !seenStreamUrls.has(s.url)) {
+        seenStreamUrls.add(s.url);
+        mergedStreams.push(s);
+      }
+    }
+    for (const c of getCapturedStreams()) {
+      if (c.url && !seenStreamUrls.has(c.url)) {
+        seenStreamUrls.add(c.url);
+        mergedStreams.push(c);
+      }
+    }
+    const filtered = currentTarget.isAudio && !currentTarget.isVideo
+      ? mergedStreams.filter((s) => s.kind === "audio" || s.type === "hls")
+      : mergedStreams;
+    const streamOptions: QualityOption[] = filtered.slice(0, 6).map((c, idx) => ({
+      id: `stream_${c.type}_${idx}`,
+      label: c.label,
+      badge: c.type.toUpperCase(),
+      container: c.type === "direct" ? (c.kind === "audio" ? "MP3" : "MP4") : c.type.toUpperCase(),
+      detail: c.type === "hls" ? "Sniffed HLS Stream" : c.type === "dash" ? "Sniffed DASH Stream" : "Sniffed Direct Stream",
+      sizeText: formatBytesSimple(c.sizeBytes),
+      formatSource:
+        c.type === "hls"
+          ? { kind: "hls", playlistUrl: c.url }
+          : c.type === "dash"
+          ? { kind: "dash", mpdUrl: c.url, representationId: "" }
+          : { kind: "direct", url: c.url },
+    }));
+    if (streamOptions.length > 0) {
+      options = [...streamOptions, ...options];
+    }
+  } catch {
+    /* ignore stream merge failures */
   }
 
   isAnalyzing = false;
