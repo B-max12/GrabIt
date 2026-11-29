@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import {
   Archive,
@@ -21,6 +22,9 @@ import {
 import { useUiStore } from "@/stores/uiStore";
 import { useDownloads } from "@/hooks/useDownloads";
 import { CATEGORIES, type CategoryId } from "@/types/download";
+import { useI18n } from "@/i18n/I18nContext";
+import type { TranslationKey } from "@/i18n/locales/en";
+import { getAppInfo } from "@/services/systemService";
 import { cn } from "@/lib/utils";
 
 function CategoryNavIcon(id: CategoryId): LucideIcon {
@@ -98,7 +102,18 @@ export function SidebarContent({
   collapsed?: boolean;
   onNavigate?: () => void;
 }) {
+  const { t } = useI18n();
   const { active, queued, failed, categoryCounts } = useDownloads();
+
+  const categoryTranslationKey: Record<CategoryId, TranslationKey> = {
+    videos: "category.videos",
+    audio: "category.audio",
+    documents: "category.documents",
+    images: "category.images",
+    archives: "category.archives",
+    software: "category.software",
+    other: "category.other",
+  };
 
   return (
     <nav className="flex h-full flex-col justify-between overflow-y-auto p-3" aria-label="Main Navigation">
@@ -107,7 +122,7 @@ export function SidebarContent({
           <Item to="/" label="Overview" icon={LayoutDashboard} collapsed={collapsed} onNavigate={onNavigate} />
           <Item
             to="/downloads"
-            label="Downloads"
+            label={t("nav.downloads")}
             icon={Folder}
             count={active.length}
             countVariant="accent"
@@ -116,7 +131,7 @@ export function SidebarContent({
           />
           <Item
             to="/queue"
-            label="Queue"
+            label={t("nav.queues")}
             icon={ListOrdered}
             count={queued.length}
             collapsed={collapsed}
@@ -142,11 +157,13 @@ export function SidebarContent({
           )}
           {CATEGORIES.map((cat) => {
             const count = categoryCounts[cat.id] ?? 0;
+            const labelKey = categoryTranslationKey[cat.id];
+            const label = labelKey ? t(labelKey) : cat.name;
             return (
               <Item
                 key={cat.id}
                 to={`/category/${cat.id}`}
-                label={cat.name}
+                label={label}
                 icon={CategoryNavIcon(cat.id)}
                 count={count > 0 ? count : undefined}
                 collapsed={collapsed}
@@ -158,8 +175,8 @@ export function SidebarContent({
       </div>
 
       <div className="space-y-1 pt-4">
-        <Item to="/statistics" label="Statistics" icon={BarChart3} collapsed={collapsed} onNavigate={onNavigate} />
-        <Item to="/settings" label="Settings" icon={Settings} collapsed={collapsed} onNavigate={onNavigate} />
+        <Item to="/statistics" label={t("nav.statistics")} icon={BarChart3} collapsed={collapsed} onNavigate={onNavigate} />
+        <Item to="/settings" label={t("nav.settings")} icon={Settings} collapsed={collapsed} onNavigate={onNavigate} />
         <Item to="/about" label="About" icon={Info} collapsed={collapsed} onNavigate={onNavigate} />
       </div>
     </nav>
@@ -169,6 +186,15 @@ export function SidebarContent({
 export function Sidebar() {
   const collapsed = useUiStore((s) => s.sidebarCollapsed);
   const toggle = useUiStore((s) => s.toggleSidebar);
+  const [appVersion, setAppVersion] = useState("2.7.0");
+
+  useEffect(() => {
+    void getAppInfo()
+      .then((info) => {
+        if (info?.version) setAppVersion(info.version);
+      })
+      .catch(() => undefined);
+  }, []);
 
   return (
     <aside
@@ -189,7 +215,7 @@ export function Sidebar() {
         >
           {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
         </button>
-        {!collapsed && <p className="pt-1 text-center text-[10px] text-muted-foreground/60">v1.0.0</p>}
+        {!collapsed && <p className="pt-1 text-center text-[10px] text-muted-foreground/60">v{appVersion}</p>}
       </div>
     </aside>
   );

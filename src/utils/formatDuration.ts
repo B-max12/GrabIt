@@ -1,5 +1,5 @@
 export function formatDuration(seconds: number | null | undefined): string {
-  if (seconds == null || Number.isNaN(seconds) || seconds < 0) return "—";
+  if (seconds == null || Number.isNaN(seconds) || seconds < 0) return "Pending";
   const s = Math.floor(seconds);
   if (s < 60) return `00:${String(s).padStart(2, "0")}`;
   const m = Math.floor(s / 60);

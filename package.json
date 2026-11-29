@@ -1,8 +1,8 @@
 {
-  "name": "aurelis",
+  "name": "grabit",
   "type": "module",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.7.1",
   "description": "Downloads, refined. A modern, privacy-first, local-first download manager.",
   "scripts": {
     "dev": "vite",
@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "prepare:host": "node scripts/prepare-host.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.1",

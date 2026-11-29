@@ -2,21 +2,26 @@ import { useEffect, useState } from "react";
 import { Activity, ArrowDownToLine, HardDrive, Shield } from "lucide-react";
 import { formatSpeed } from "@/utils/formatSpeed";
 import { formatBytes } from "@/utils/formatBytes";
-import { isTauri, tauriInvoke } from "@/services/tauri";
+import { checkDiskSpace } from "@/services/systemService";
+import { isTauri } from "@/services/tauri";
 
 export function StatusBar({ totalSpeed, activeCount }: { totalSpeed: number; activeCount: number }) {
-  const [freeSpace, setFreeSpace] = useState<string>("128 GB Free");
+  const [freeSpace, setFreeSpace] = useState<string>(isTauri() ? "Checking space..." : "Local storage");
 
   useEffect(() => {
-    if (isTauri()) {
-      tauriInvoke<{ path: string; freeBytes: number; totalBytes: number }>("get_disk_info")
-        .then((res) => {
-          setFreeSpace(`${formatBytes(res.freeBytes)} Free`);
+    if (!isTauri()) return;
+    const refresh = () => {
+      void checkDiskSpace()
+        .then((bytes) => {
+          if (bytes > 0) {
+            setFreeSpace(`${formatBytes(bytes)} Free`);
+          }
         })
-        .catch(() => {
-          /* fallback */
-        });
-    }
+        .catch(() => undefined);
+    };
+    refresh();
+    const timer = setInterval(refresh, 15_000);
+    return () => clearInterval(timer);
   }, []);
 
   return (

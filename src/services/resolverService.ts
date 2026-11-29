@@ -1,39 +1,30 @@
-import type { ResourceFormat } from "@/types/media";
+import { tauriInvoke } from "./tauri";
+import { analyzedResourceSchema } from "@/utils/validators";
+import type { AnalyzedFormat, AnalyzedResource, FormatSource } from "@/types/media";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// PHASE 1 MOCK — stands in for the Rust resolver architecture (Phase 7).
-// The real trait-based Resolver pipeline lives in src-tauri/src/resolver/.
-// ─────────────────────────────────────────────────────────────────────────────
-const MB = 1024 * 1024;
+export type { AnalyzedFormat, AnalyzedResource, FormatSource };
 
-export function filenameFromUrl(url: string): string {
-  try {
-    const u = new URL(url);
-    const name = decodeURIComponent(u.pathname.split("/").filter(Boolean).pop() ?? "");
-    return name.replace(/[?#].*$/, "") || "download";
-  } catch {
-    return "download";
+/**
+ * Real URL analysis (Rust resolver pipeline). Throws typed errors for
+ * protected / not-found / unsupported URLs — callers map them to dialog states.
+ */
+export async function analyzeUrl(url: string): Promise<AnalyzedResource> {
+  const raw = await tauriInvoke<unknown>("analyze_url", { url });
+  const parsed = analyzedResourceSchema.safeParse(raw);
+  if (!parsed.success) {
+    console.warn("[grabit] analyzer response schema warning", parsed.error.issues);
+    const fallback = raw as AnalyzedResource;
+    if (fallback && Array.isArray(fallback.formats) && fallback.formats.length > 0) {
+      return fallback;
+    }
+    throw Object.assign(new Error("No downloadable formats were found for this resource."), {
+      code: "NO_FORMATS",
+    });
   }
-}
-
-export function titleFromUrl(url: string): string {
-  const name = filenameFromUrl(url);
-  return name.replace(/\.[a-z0-9]{1,4}$/i, "").replace(/[_-]+/g, " ").trim() || "Untitled resource";
-}
-
-export function mockFormatsFor(url: string): ResourceFormat[] {
-  if (/\.(mp4|mkv|webm|mov)(\?|$)/i.test(url)) {
-    return [
-      { id: "1080", label: "1080p", container: "MP4", sizeBytes: 245 * MB, tag: "High quality" },
-      { id: "720", label: "720p", container: "MP4", sizeBytes: 128 * MB, tag: "Recommended", recommended: true },
-      { id: "480", label: "480p", container: "MP4", sizeBytes: 72 * MB, tag: "Smaller" },
-    ];
+  if (parsed.data.formats.length === 0) {
+    throw Object.assign(new Error("No downloadable formats were found for this URL."), {
+      code: "NO_FORMATS",
+    });
   }
-  if (/\.(mp3|m4a|flac|opus|wav)(\?|$)/i.test(url)) {
-    return [
-      { id: "320", label: "320 kbps", container: "MP3", sizeBytes: Math.round(8.4 * MB), tag: "Recommended", recommended: true },
-      { id: "192", label: "192 kbps", container: "MP3", sizeBytes: Math.round(4.9 * MB), tag: "Smaller" },
-    ];
-  }
-  return [{ id: "original", label: "Original", container: "File", sizeBytes: 74 * MB, tag: "Recommended", recommended: true }];
+  return parsed.data;
 }

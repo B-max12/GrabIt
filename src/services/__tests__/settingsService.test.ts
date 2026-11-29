@@ -28,7 +28,7 @@ describe("settingsService (web fallback)", () => {
   });
 
   it("rejects corrupted snapshots and falls back to defaults", async () => {
-    localStorage.setItem("aurelis-settings-web", "{not json at all");
+    localStorage.setItem("grabit-settings-web", "{not json at all");
     const s = await loadSettings();
     expect(s.theme).toBe(DEFAULT_SETTINGS.theme);
   });
@@ -36,7 +36,7 @@ describe("settingsService (web fallback)", () => {
   it("writes the UI cache for pre-paint theming", async () => {
     saveSettings({ ...DEFAULT_SETTINGS, theme: "light" });
     await vi.advanceTimersByTimeAsync(600);
-    expect(JSON.parse(localStorage.getItem("aurelis-ui-cache") ?? "{}").theme).toBe("light");
+    expect(JSON.parse(localStorage.getItem("grabit-ui-cache") ?? "{}").theme).toBe("light");
   });
 
   it("flush writes pending saves immediately", async () => {

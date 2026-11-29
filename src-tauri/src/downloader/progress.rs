@@ -1,7 +1,18 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::time::Instant;
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChunkProgress {
+    pub index: usize,
+    pub start_byte: u64,
+    pub end_byte: u64,
+    pub current_byte: u64,
+    pub speed: u64,
+    pub status: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ProgressPayload {
     pub id: String,
@@ -10,6 +21,10 @@ pub struct ProgressPayload {
     pub speed: u64,
     pub eta: Option<u64>,
     pub percent: f64,
+    #[serde(default)]
+    pub active_connections: u8,
+    #[serde(default)]
+    pub chunks: Vec<ChunkProgress>,
 }
 
 pub struct SpeedTracker {

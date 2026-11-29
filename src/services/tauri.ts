@@ -14,8 +14,8 @@ export async function tauriInvoke<T>(
 }
 
 /**
- * Normalizes command errors. Rust serializes `AurelisError` as
- * `{ code, message }` — code maps to the friendly frontend messages.
+ * Normalizes command errors. Rust serializes `GrabitError` as
+ * `{ code, message }`. Code maps to the friendly frontend messages.
  */
 export function tauriCommandError(err: unknown): { code?: string; message: string } {
   if (typeof err === "object" && err !== null && "code" in err) {

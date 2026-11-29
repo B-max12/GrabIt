@@ -1,7 +1,25 @@
+pub mod browser;
 pub mod downloads;
+pub mod playlist;
+pub mod queue;
+pub mod resolver;
 pub mod settings;
+pub mod statistics;
 pub mod system;
+pub mod toolchain;
+pub mod torrent;
+pub mod webremote;
+pub mod plugins;
 
+pub use browser::*;
 pub use downloads::*;
+pub use playlist::*;
+pub use queue::*;
+pub use resolver::*;
 pub use settings::*;
+pub use statistics::*;
 pub use system::*;
+pub use toolchain::*;
+pub use torrent::*;
+pub use webremote::*;
+pub use plugins::*;

@@ -4,6 +4,7 @@ import {
   Copy,
   ExternalLink,
   FolderOpen,
+  Gauge,
   ListPlus,
   MoreVertical,
   Pause,
@@ -20,8 +21,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { SpeedLimitDialog } from "./SpeedLimitDialog";
 import { useDownloadStore } from "@/stores/downloadStore";
+import { useQueueStore } from "@/stores/queueStore";
 import { toast } from "@/stores/notificationStore";
+import { openDownloadFile, revealDownloadFile } from "@/services/systemService";
+import { tauriCommandError } from "@/services/tauri";
 import type { Download } from "@/types/download";
 
 export function DownloadActionsMenu({ download }: { download: Download }) {
@@ -29,7 +34,9 @@ export function DownloadActionsMenu({ download }: { download: Download }) {
   const pause = useDownloadStore((s) => s.pause);
   const resume = useDownloadStore((s) => s.resume);
   const remove = useDownloadStore((s) => s.remove);
+  const moveToQueue = useQueueStore((s) => s.moveToQueue);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [speedLimitOpen, setSpeedLimitOpen] = useState(false);
 
   const copy = async (text: string, label: string) => {
     try {
@@ -55,59 +62,67 @@ export function DownloadActionsMenu({ download }: { download: Download }) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48">
           {download.status === "downloading" ? (
-            <DropdownMenuItem onClick={() => pause(download.id)}>
+            <DropdownMenuItem onClick={() => void pause(download.id)}>
               <Pause className="h-4 w-4" /> Pause
             </DropdownMenuItem>
           ) : ["paused", "failed"].includes(download.status) ? (
-            <DropdownMenuItem onClick={() => resume(download.id)}>
+            <DropdownMenuItem onClick={() => void resume(download.id)}>
               <Play className="h-4 w-4" /> Resume
+            </DropdownMenuItem>
+          ) : null}
+          {download.status === "downloading" || download.status === "paused" ? (
+            <DropdownMenuItem onClick={() => setSpeedLimitOpen(true)}>
+              <Gauge className="h-4 w-4" /> Speed Limit...
             </DropdownMenuItem>
           ) : null}
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={() =>
-              toast({
-                title: "Opening files requires shell integration",
-                description: "Native opener arrives in desktop integration phase.",
-              })
+              void openDownloadFile(download.id).catch((err) =>
+                toast({
+                  title: "Could not open the file",
+                  description: tauriCommandError(err).message,
+                  variant: "error",
+                })
+              )
             }
           >
             <ExternalLink className="h-4 w-4" /> Open File
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() =>
-              toast({
-                title: "Opening folders requires shell integration",
-                description: "Native opener arrives in desktop integration phase.",
-              })
+              void revealDownloadFile(download.id).catch((err) =>
+                toast({
+                  title: "Could not open the folder",
+                  description: tauriCommandError(err).message,
+                  variant: "error",
+                })
+              )
             }
           >
             <FolderOpen className="h-4 w-4" /> Open Folder
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => copy(download.url, "URL")}>
+          <DropdownMenuItem onClick={() => void copy(download.url, "URL")}>
             <Copy className="h-4 w-4" /> Copy URL
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() =>
-              copy(`${download.destinationPath}/${download.filename}`, "Path")
+              void copy(`${download.destinationPath}/${download.filename}`, "Path")
             }
           >
             <Copy className="h-4 w-4" /> Copy Path
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          {download.status !== "queued" && (
-            <DropdownMenuItem
-              onClick={() => {
-                resume(download.id);
-                toast({ title: "Moved to queue", description: download.filename });
-              }}
-            >
+          {!["queued", "completed", "verifying", "merging", "analyzing"].includes(
+            download.status
+          ) && (
+            <DropdownMenuItem onClick={() => void moveToQueue(download.id)}>
               <ListPlus className="h-4 w-4" /> Move to Queue
             </DropdownMenuItem>
           )}
           <DropdownMenuItem
             onClick={() => {
-              remove(download.id);
+              void remove(download.id);
               toast({ title: "Removed from history", description: download.filename });
             }}
           >
@@ -129,10 +144,16 @@ export function DownloadActionsMenu({ download }: { download: Download }) {
         description={`“${download.filename}” and its history entry will be permanently removed. This cannot be undone.`}
         confirmLabel="Delete File"
         onConfirm={() => {
-          remove(download.id);
+          void remove(download.id);
           toast({ title: "File deleted", description: download.filename });
           navigate("/downloads");
         }}
+      />
+
+      <SpeedLimitDialog
+        open={speedLimitOpen}
+        onOpenChange={setSpeedLimitOpen}
+        download={download}
       />
     </>
   );

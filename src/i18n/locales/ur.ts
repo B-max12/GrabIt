@@ -1,0 +1,103 @@
+import type { Translations } from "./en";
+
+export const ur: Translations = {
+  // Navigation & Shell
+  "nav.downloads": "ڈاؤن لوڈز",
+  "nav.history": "تاریخچہ",
+  "nav.queues": "قطاریں",
+  "nav.statistics": "اعداد و شمار",
+  "nav.settings": "ترتیبات",
+  "nav.browserExtension": "براؤزر ایکسٹینشن",
+  "nav.newDownload": "نیا ڈاؤن لوڈ",
+
+  // Common Actions
+  "action.download": "ڈاؤن لوڈ کریں",
+  "action.pause": "روکیں",
+  "action.resume": "دوبارہ شروع کریں",
+  "action.cancel": "منسوخ کریں",
+  "action.delete": "حذف کریں",
+  "action.remove": "ہٹائیں",
+  "action.retry": "دوبارہ کوشش کریں",
+  "action.verify": "ہیش تصدیق کریں",
+  "action.clear": "صاف کریں",
+  "action.save": "محفوظ کریں",
+  "action.apply": "لاگو کریں",
+  "action.export": "برآمد کریں",
+  "action.import": "درآمد کریں",
+  "action.browse": "براؤز کریں",
+  "action.copyUrl": "یو آر ایل کاپی کریں",
+  "action.copyPath": "راستہ کاپی کریں",
+  "action.openFile": "فائل کھولیں",
+  "action.openFolder": "فولڈر کھولیں",
+  "action.speedLimit": "رفتار کی حد",
+
+  // Downloads Page
+  "downloads.title": "ڈاؤن لوڈز",
+  "downloads.description": "تیز رفتار اسٹریمز کو منظم اور مانیٹر کریں۔",
+  "downloads.pauseAll": "تمام روکیں",
+  "downloads.resumeAll": "تمام شروع کریں",
+  "downloads.searchPlaceholder": "ڈاؤن لوڈز تلاش کریں (Ctrl+F)...",
+  "downloads.emptyActive": "کوئی فعال ڈاؤن لوڈ نہیں ہے۔",
+  "downloads.emptyAll": "قطار میں کوئی ڈاؤن لوڈ نہیں ہے۔",
+  "downloads.speed": "رفتار",
+  "downloads.eta": "باقی وقت",
+  "downloads.size": "سائز",
+  "downloads.status": "حیثیت",
+
+  // Categories
+  "category.all": "تمام",
+  "category.videos": "ویڈیوز",
+  "category.audio": "آڈیو",
+  "category.documents": "دستاویزات",
+  "category.images": "تصاویر",
+  "category.archives": "آرکائیوز",
+  "category.software": "سافٹ ویئر",
+  "category.other": "دیگر",
+
+  // Statuses
+  "status.queued": "قطار میں",
+  "status.analyzing": "تجزیہ جاری",
+  "status.waiting": "انتظار میں",
+  "status.downloading": "ڈاؤن لوڈ ہو رہا ہے",
+  "status.paused": "روکا ہوا",
+  "status.retrying": "دوبارہ کوشش",
+  "status.verifying": "تصدیق جاری",
+  "status.merging": "ضم ہو رہا ہے",
+  "status.completed": "مکمل",
+  "status.failed": "ناکام",
+  "status.cancelled": "منسوخ",
+
+  // History Page
+  "history.title": "ڈاؤن لوڈ تاریخچہ",
+  "history.description": "مکمل شدہ اور محفوظ شدہ ڈاؤن لوڈ ریکارڈز۔",
+  "history.clearAll": "تاریخچہ صاف کریں",
+  "history.empty": "تاریخچہ خالی ہے۔",
+  "history.searchPlaceholder": "مکمل شدہ ڈاؤن لوڈز تلاش کریں...",
+
+  // Settings Page
+  "settings.title": "ترتیبات",
+  "settings.description": "ظاہری شکل، نیٹ ورک، اسٹوریج اور پرائیویسی سیٹ کریں۔",
+  "settings.general": "عام",
+  "settings.appearance": "ظاہری شکل",
+  "settings.theme": "تھیم",
+  "settings.language": "زبان",
+  "settings.accent": "لہجہ کا رنگ",
+  "settings.density": "لے آؤٹ کثافت",
+  "settings.downloads": "ڈاؤن لوڈز",
+  "settings.defaultLocation": "ڈیفالٹ مقام",
+  "settings.maxConcurrent": "زیادہ سے زیادہ بیک وقت ڈاؤن لوڈز",
+  "settings.connectionsPerDownload": "فی ڈاؤن لوڈ کنکشنز",
+  "settings.conflictBehavior": "فائل تضاد کا رویہ",
+  "settings.network": "رفتار اور نیٹ ورک",
+  "settings.globalSpeedLimit": "مجموعی رفتار کی حد",
+  "settings.aria2Engine": "Aria2 ہائی پرفارمنس انجن",
+  "settings.proxy": "پراکسی نیٹ ورک روٹنگ",
+
+  // Dialogs & Universal Import/Export
+  "dialog.importTitle": "ڈاؤن لوڈز درآمد کریں",
+  "dialog.importDescription": "IDM (.ef2)، JDownloader (.crawljob)، CSV یا ٹیکسٹ لسٹ سے لنکس درآمد کریں۔",
+  "dialog.exportTitle": "ڈاؤن لوڈز برآمد کریں",
+  "dialog.exportDescription": "اپنی فہرست کو Grabit JSON، CSV، Wget یا Aria2 فائل میں برآمد کریں۔",
+  "dialog.deleteTitle": "فائل حذف کریں؟",
+  "dialog.deleteDescription": "یہ فائل اور اس کا ریکارڈ مستقل طور پر حذف کر دیا جائے گا۔",
+};

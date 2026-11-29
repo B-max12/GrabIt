@@ -26,7 +26,7 @@ export function TopBar() {
         className="flex items-center gap-2.5 rounded-md px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Logo className="h-6 w-6 text-accent" />
-        <span className="hidden text-sm font-semibold tracking-[0.22em] sm:block">AURELIS</span>
+        <span className="hidden text-sm font-semibold tracking-[0.22em] sm:block">GRABIT</span>
       </Link>
       <div className="mx-2 hidden min-w-0 flex-1 justify-center md:flex">
         <SearchCommand />

@@ -1,0 +1,54 @@
+{
+  "manifest_version": 3,
+  "name": "Grabit",
+  "version": "2.7.1",
+  "description": "Downloads, refined. Auto-catch downloads, deep stream sniffer & 1,800+ sites with Grabit.",
+  "minimum_chrome_version": "110",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": [
+    "nativeMessaging",
+    "contextMenus",
+    "storage",
+    "activeTab",
+    "downloads",
+    "cookies",
+    "webRequest",
+    "alarms"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Grabit",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": false
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnGX/oJbsR02DluA/+tDgnCV68a5YVeOs98AZgvti19JfhVu74qnV3P6Xyop4Nq7/D9+U4oziOMKl66TXP0G9HG9xTxBoFk2ml/7WRgYD1ybiS75OCRI4pZOBbH93qXqnDRX9k/Zqy8I+QhWy+XgaXzakeKOeSfb+H34BiEfKEr4utAkcAAiXOAgjL1t1m00NacqIql5vvse1fuD3ZkoGTjVZEoo3rgIZMKBycwhTA06pVtp8P/hzFn4NsZ4DAyJyCqhaO0IhvU6WizqbSvnbsCGSerPUUP5Sp41Op1I/IPKBasM+pzb/1SfR9WVT0YZ7xD49wsNf0aeZIHoxt0XN0wIDAQAB"
+}

@@ -1,2 +1,6 @@
+packages:
+  - "."
+  - "browser-extension"
+
 allowBuilds:
   esbuild: true

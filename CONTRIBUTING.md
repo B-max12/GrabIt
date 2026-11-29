@@ -1,10 +1,10 @@
-# Contributing to Aurelis
+# Contributing to Grabit
 
-Thank you for your interest in contributing to Aurelis!
+Thank you for your interest in contributing to Grabit!
 
 ## Code of Conduct
 
-Aurelis is committed to providing a calm, welcoming, and productive environment. Please treat all contributors and users with dignity and respect.
+Grabit is committed to providing a calm, welcoming, and productive environment. Please treat all contributors and users with dignity and respect.
 
 ## Guiding Principles
 

@@ -4,7 +4,7 @@ use serde::{Serialize, Serializer};
 use thiserror::Error;
 
 #[derive(Debug, Error)]
-pub enum AurelisError {
+pub enum GrabitError {
     #[error("Database error: {0}")]
     Database(#[from] sqlx::Error),
 
@@ -32,11 +32,29 @@ pub enum AurelisError {
     #[error("Download cancelled")]
     Cancelled,
 
-    #[error("Custom error [{code}]: {message}")]
+    #[error("Unsupported resource: {0}")]
+    UnsupportedResource(String),
+
+    #[error("Protected resource: {0}")]
+    ResourceProtected(String),
+
+    #[error("Settings invalid: {0}")]
+    SettingsInvalid(String),
+
+    #[error("Connection failed: {0}")]
+    ConnectionFailed(String),
+
+    #[error("Unsupported protocol: {0}")]
+    UnsupportedProtocol(String),
+
+    #[error("Invalid filename: {0}")]
+    InvalidFilename(String),
+
+    #[error("{message}")]
     Custom { code: String, message: String },
 }
 
-impl AurelisError {
+impl GrabitError {
     pub fn code(&self) -> &str {
         match self {
             Self::Database(_) => codes::DATABASE_ERROR,
@@ -68,22 +86,29 @@ impl AurelisError {
             Self::InsufficientDiskSpace { .. } => codes::NO_SPACE_LEFT,
             Self::ChecksumMismatch { .. } => codes::CHECKSUM_MISMATCH,
             Self::Cancelled => codes::CANCELLED_BY_USER,
+            Self::UnsupportedResource(_) => codes::UNSUPPORTED_RESOURCE,
+            Self::ResourceProtected(_) => codes::RESOURCE_PROTECTED,
+            Self::SettingsInvalid(_) => codes::SETTINGS_INVALID,
+            Self::ConnectionFailed(_) => codes::CONNECTION_FAILED,
+            Self::UnsupportedProtocol(_) => codes::UNSUPPORTED_PROTOCOL,
+            Self::InvalidFilename(_) => codes::INVALID_FILENAME,
             Self::Custom { code, .. } => code.as_str(),
         }
     }
 }
 
-impl Serialize for AurelisError {
+impl Serialize for GrabitError {
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
     where
         S: Serializer,
     {
         use serde::ser::SerializeStruct;
-        let mut state = serializer.serialize_struct("AurelisError", 2)?;
+        let mut state = serializer.serialize_struct("GrabitError", 2)?;
         state.serialize_field("code", self.code())?;
         state.serialize_field("message", &self.to_string())?;
         state.end()
     }
 }
 
-pub type Result<T> = std::result::Result<T, AurelisError>;
+pub type Result<T> = std::result::Result<T, GrabitError>;
+pub type GrabitResult<T> = Result<T>;

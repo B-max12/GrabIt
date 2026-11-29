@@ -1,4 +1,6 @@
 import { cn } from "@/lib/utils";
+import type { ChunkProgress } from "@/types/download";
+import { ChunkProgressBar } from "./ChunkProgressBar";
 
 export function DownloadProgress({
   value,
@@ -6,13 +8,32 @@ export function DownloadProgress({
   className,
   size = "sm",
   ariaLabel = "Progress",
+  chunks,
+  totalBytes,
+  showLegend,
 }: {
   value: number;
   indeterminate?: boolean;
   className?: string;
   size?: "sm" | "lg";
   ariaLabel?: string;
+  chunks?: ChunkProgress[];
+  totalBytes?: number;
+  showLegend?: boolean;
 }) {
+  // If multi-connection parallel chunk information is available, render the multi-segment bar
+  if (chunks && chunks.length > 1 && totalBytes && totalBytes > 0 && !indeterminate) {
+    return (
+      <ChunkProgressBar
+        chunks={chunks}
+        totalBytes={totalBytes}
+        size={size === "lg" ? "lg" : "sm"}
+        className={className}
+        showLegend={showLegend}
+      />
+    );
+  }
+
   return (
     <div
       role="progressbar"

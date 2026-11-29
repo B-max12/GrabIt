@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Activity,
@@ -19,16 +20,30 @@ import { StorageIndicator } from "@/components/analytics/StorageIndicator";
 import { CategoryIcon } from "@/components/common/CategoryIcon";
 import { Button } from "@/components/ui/button";
 import { useDownloads } from "@/hooks/useDownloads";
-import { useDownloadStore } from "@/stores/downloadStore";
+import { useQueueStore } from "@/stores/queueStore";
 import { useUiStore } from "@/stores/uiStore";
 import { toast } from "@/stores/notificationStore";
+import { isTauri } from "@/services/tauri";
+import { getStatistics } from "@/services/statisticsService";
+import { openDownloadsFolder } from "@/services/systemService";
 import { formatBytes } from "@/utils/formatBytes";
 import { formatSpeed } from "@/utils/formatSpeed";
 
 export default function OverviewPage() {
-  const { active, queued, totalSpeed, todayBytes, downloads } = useDownloads();
+  const { active, queued, totalSpeed, completed, downloads } = useDownloads();
   const setAddOpen = useUiStore((s) => s.setAddDialogOpen);
-  const resumeAll = useDownloadStore((s) => s.resumeAll);
+  const startQueue = useQueueStore((s) => s.startQueue);
+
+  const [todayBytes, setTodayBytes] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!isTauri()) return;
+    getStatistics(1)
+      .then((res) => {
+        setTodayBytes(res.totalBytes);
+      })
+      .catch(() => undefined);
+  }, [completed.length]);
 
   const recent = downloads.slice(0, 5);
 
@@ -47,7 +62,11 @@ export default function OverviewPage() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <MetricCard label="Download Speed" value={formatSpeed(totalSpeed)} icon={ArrowDownToLine} />
         <MetricCard label="Active Downloads" value={String(active.length)} icon={Activity} />
-        <MetricCard label="Downloaded Today" value={formatBytes(todayBytes)} icon={HardDrive} />
+        <MetricCard
+          label="Downloaded Today"
+          value={todayBytes == null ? "0 B" : formatBytes(todayBytes)}
+          icon={HardDrive}
+        />
         <MetricCard label="Queue Size" value={String(queued.length)} icon={ListOrdered} />
       </div>
 
@@ -141,30 +160,31 @@ export default function OverviewPage() {
           <section className="card space-y-3 p-5">
             <h2 className="text-sm font-semibold">Quick Actions</h2>
             <div className="space-y-2">
-              <Button className="w-full justify-start" onClick={() => setAddOpen(true)}>
-                <Plus className="h-4 w-4" /> Add Download
+              <Button className="w-full justify-start overflow-hidden" onClick={() => setAddOpen(true)}>
+                <Plus className="h-4 w-4 shrink-0" />
+                <span className="truncate">Add Download</span>
               </Button>
               <Button
                 variant="secondary"
-                className="w-full justify-start"
-                onClick={() =>
-                  toast({
-                    title: "Opening folders requires shell integration",
-                    description: "Native opener arrives in desktop integration phase.",
-                  })
-                }
-              >
-                <FolderOpen className="h-4 w-4" /> Open Downloads Folder
-              </Button>
-              <Button
-                variant="secondary"
-                className="w-full justify-start"
+                className="w-full justify-start overflow-hidden"
                 onClick={() => {
-                  resumeAll();
-                  toast({ title: "Queue started" });
+                  void openDownloadsFolder().catch(() =>
+                    toast({ title: "Could not open the folder", variant: "error" })
+                  );
                 }}
               >
-                <Play className="h-4 w-4" /> Start Queue
+                <FolderOpen className="h-4 w-4 shrink-0" />
+                <span className="truncate">Open Downloads Folder</span>
+              </Button>
+              <Button
+                variant="secondary"
+                className="w-full justify-start overflow-hidden"
+                onClick={() => {
+                  void startQueue();
+                }}
+              >
+                <Play className="h-4 w-4 shrink-0" />
+                <span className="truncate">Start Queue</span>
               </Button>
             </div>
           </section>

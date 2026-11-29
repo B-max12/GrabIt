@@ -42,13 +42,15 @@ export function DownloadCard({ download }: { download: Download }) {
         value={pct}
         indeterminate={download.status === "retrying" || download.status === "verifying"}
         ariaLabel={`Progress of ${download.filename}`}
+        chunks={download.chunks}
+        totalBytes={download.totalBytes}
       />
       <div className="mt-2.5 flex items-center justify-between text-xs tabular-nums text-muted-foreground">
         <span>
           {formatBytes(download.downloadedBytes)} / {formatBytes(download.totalBytes)} · {Math.round(pct)}%
         </span>
         <span className="flex items-center gap-3">
-          <span>{isDownloading ? formatSpeed(download.speedBps) : "—"}</span>
+          <span>{isDownloading ? formatSpeed(download.speedBps) : "Idle"}</span>
           <span>{formatDuration(etaOf(download))}</span>
           {isDownloading ? (
             <Button

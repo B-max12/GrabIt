@@ -27,6 +27,41 @@ pub struct DownloadRecord {
     pub created_at: i64,
     pub updated_at: i64,
     pub completed_at: Option<i64>,
+    #[serde(default)]
+    #[sqlx(default)]
+    pub supports_ranges: Option<i64>,
+    #[serde(default)]
+    #[sqlx(default)]
+    pub total_connections: Option<i64>,
+    #[serde(default)]
+    #[sqlx(default)]
+    pub subtitle_path: Option<String>,
+    #[serde(default)]
+    #[sqlx(default)]
+    pub thumbnail_path: Option<String>,
+    #[serde(default)]
+    #[sqlx(default)]
+    pub torrent_info_hash: Option<String>,
+    #[serde(default)]
+    #[sqlx(default)]
+    pub torrent_total_pieces: Option<i64>,
+    #[serde(default)]
+    #[sqlx(default)]
+    pub torrent_completed_pieces: Option<i64>,
+    #[serde(default)]
+    #[sqlx(default)]
+    pub speed_limit_bytes: Option<i64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+pub struct TorrentFileRecord {
+    pub id: String,
+    pub download_id: String,
+    pub file_index: i64,
+    pub path: String,
+    pub size_bytes: i64,
+    pub selected: i64,
+    pub progress_bytes: i64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
@@ -38,6 +73,12 @@ pub struct DownloadPartRecord {
     pub end_byte: i64,
     pub current_byte: i64,
     pub status: String,
+    #[serde(default)]
+    #[sqlx(default)]
+    pub speed: Option<i64>,
+    #[serde(default)]
+    #[sqlx(default)]
+    pub worker_id: Option<i64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
@@ -54,24 +95,47 @@ pub struct CategoryRecord {
 pub struct QueueRecord {
     pub id: String,
     pub name: String,
-    pub is_active: i64,
-    pub max_concurrent: i64,
+    pub status: String,
+    pub max_concurrent_downloads: i64,
+    pub scheduled_start_at: Option<String>,
+    pub scheduled_stop_at: Option<String>,
     pub created_at: i64,
+    pub updated_at: i64,
+    pub schedule_grid: Option<String>,
+    pub alt_speed_limit_bytes: Option<i64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
 pub struct QueueItemRecord {
+    pub id: String,
     pub queue_id: String,
     pub download_id: String,
     pub position: i64,
+    pub priority: String,
+    pub created_at: i64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
-pub struct StatisticsRecord {
+pub struct QueueItemWithDownloadRecord {
+    pub id: String,
+    pub queue_id: String,
+    pub download_id: String,
+    pub position: i64,
+    pub priority: String,
+    pub filename: String,
+    pub total_bytes: Option<i64>,
+    pub status: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+pub struct StatisticRecord {
+    pub id: String,
     pub date: String,
-    pub bytes_downloaded: i64,
-    pub files_completed: i64,
-    pub files_failed: i64,
+    pub downloaded_bytes: i64,
+    pub completed_downloads: i64,
+    pub failed_downloads: i64,
+    pub average_speed: i64,
+    pub peak_speed: i64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow)]

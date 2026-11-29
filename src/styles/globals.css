@@ -53,4 +53,7 @@
     background-position: right 0.6rem center;
     background-size: 1rem;
   }
+  html[dir="rtl"] .select-chevron {
+    background-position: left 0.6rem center;
+  }
 }

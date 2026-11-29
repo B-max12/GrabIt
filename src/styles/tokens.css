@@ -1,4 +1,4 @@
-/* AURELIS design tokens — raw HSL triplets (consumed via hsl(var(--x))). */
+/* Grabit design tokens: raw HSL triplets (consumed via hsl(var(--x))). */
 :root {
   /* Light */
   --background: 40 20% 98%;
@@ -43,6 +43,28 @@ html.dark {
   --ring: 43 62% 62%;
   --chart-accent: 43 62% 62%;
   --chart-grid: 228 8% 20%;
+}
+
+html.oled {
+  /* OLED Pitch Black — True 0% Blacks for Infinite Contrast */
+  --background: 0 0% 0%;
+  --foreground: 213 14% 95%;
+  --surface: 0 0% 2.5%;
+  --surface-raised: 0 0% 5.5%;
+  --muted: 0 0% 8%;
+  --muted-foreground: 222 9% 62%;
+  --border: 0 0% 12%;
+  --border-strong: 0 0% 22%;
+  --accent: 43 62% 62%;
+  --accent-hover: 43 62% 68%;
+  --accent-foreground: 40 45% 10%;
+  --success: 152 52% 52%;
+  --warning: 38 92% 60%;
+  --danger: 0 74% 64%;
+  --info: 199 80% 64%;
+  --ring: 43 62% 62%;
+  --chart-accent: 43 62% 62%;
+  --chart-grid: 0 0% 12%;
 }
 
 html[data-density="compact"] { --row-pad: 0.375rem; }

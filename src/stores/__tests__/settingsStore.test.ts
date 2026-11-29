@@ -14,7 +14,7 @@ describe("settingsStore", () => {
 
   it("hydrates from persisted web settings", async () => {
     localStorage.setItem(
-      "aurelis-settings-web",
+      "grabit-settings-web",
       JSON.stringify({ ...DEFAULT_SETTINGS, theme: "light", maxConcurrent: 9 })
     );
     await useSettingsStore.getState().hydrate();
@@ -30,7 +30,7 @@ describe("settingsStore", () => {
     useSettingsStore.getState().update({ theme: "light" });
     await vi.advanceTimersByTimeAsync(600);
 
-    const stored = JSON.parse(localStorage.getItem("aurelis-settings-web") ?? "{}");
+    const stored = JSON.parse(localStorage.getItem("grabit-settings-web") ?? "{}");
     expect(stored.theme).toBe("light");
     expect(stored.hydrated).toBeUndefined(); // store internals are never persisted
   });

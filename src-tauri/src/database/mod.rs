@@ -3,7 +3,7 @@ pub mod models;
 pub mod repository;
 
 use crate::errors::Result;
-pub use repository::Repository;
+pub use repository::{Database, Repository};
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 use sqlx::{Pool, Sqlite};
 use std::path::Path;

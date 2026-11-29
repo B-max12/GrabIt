@@ -32,6 +32,17 @@ pub struct UserCategory {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
+pub struct RoutingRule {
+    pub id: String,
+    pub name: String,
+    pub enabled: bool,
+    pub match_category: Option<String>,
+    pub match_extensions: Vec<String>,
+    pub target_dir: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
 pub struct AppSettings {
     pub theme: String,
     pub accent_color: String,
@@ -72,6 +83,52 @@ pub struct AppSettings {
     pub schedule_start: String,
     pub schedule_end: String,
     pub telemetry_disabled: bool,
+    #[serde(default)]
+    pub extract_subtitles: bool,
+    #[serde(default = "default_subtitle_languages")]
+    pub subtitle_languages: String,
+    #[serde(default)]
+    pub embed_thumbnails: bool,
+    #[serde(default)]
+    pub auto_extract_archives: bool,
+    #[serde(default)]
+    pub auto_extract_delete_archive: bool,
+    #[serde(default)]
+    pub post_download_script: String,
+    #[serde(default)]
+    pub smart_routing_rules: Vec<RoutingRule>,
+    #[serde(default)]
+    pub web_remote_enabled: bool,
+    #[serde(default = "default_web_remote_port")]
+    pub web_remote_port: u16,
+    #[serde(default = "default_web_remote_pin")]
+    pub web_remote_pin: String,
+    #[serde(default)]
+    pub aria2_enabled: bool,
+    #[serde(default = "default_aria2_connections")]
+    pub aria2_connections: u32,
+    #[serde(default = "default_aria2_split_size")]
+    pub aria2_split_size_mb: u32,
+}
+
+fn default_aria2_connections() -> u32 {
+    16
+}
+
+fn default_aria2_split_size() -> u32 {
+    1
+}
+
+fn default_subtitle_languages() -> String {
+    "en".to_string()
+}
+
+fn default_web_remote_port() -> u16 {
+    9876
+}
+
+fn default_web_remote_pin() -> String {
+    "1234".to_string()
 }
 
 impl Default for AppSettings {
@@ -116,6 +173,19 @@ impl Default for AppSettings {
             schedule_start: "02:00".to_string(),
             schedule_end: "06:00".to_string(),
             telemetry_disabled: true,
+            extract_subtitles: false,
+            subtitle_languages: "en".to_string(),
+            embed_thumbnails: false,
+            auto_extract_archives: false,
+            auto_extract_delete_archive: false,
+            post_download_script: String::new(),
+            smart_routing_rules: Vec::new(),
+            web_remote_enabled: false,
+            web_remote_port: 9876,
+            web_remote_pin: "1234".to_string(),
+            aria2_enabled: false,
+            aria2_connections: 16,
+            aria2_split_size_mb: 1,
         }
     }
 }

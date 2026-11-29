@@ -12,8 +12,10 @@ export function useTheme() {
     const root = document.documentElement;
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
-      const dark = theme === "dark" || (theme === "system" && mq.matches);
+      const isOled = theme === "oled";
+      const dark = isOled || theme === "dark" || (theme === "system" && mq.matches);
       root.classList.toggle("dark", dark);
+      root.classList.toggle("oled", isOled);
 
       const a = accentById(accent);
       const l = dark ? a.l : Math.max(a.l - 18, 32); // deepen accent for light-mode contrast

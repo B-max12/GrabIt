@@ -6,6 +6,7 @@ import { MetricCard } from "@/components/common/MetricCard";
 import { EmptyState } from "@/components/common/EmptyState";
 import { DownloadRow, DOWNLOAD_ROW_COLS } from "@/components/downloads/DownloadRow";
 import { useDownloads } from "@/hooks/useDownloads";
+import { useKeyboard } from "@/hooks/useKeyboard";
 import { categoryById } from "@/types/download";
 import { formatBytes } from "@/utils/formatBytes";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,9 @@ export default function CategoriesPage() {
   const { downloads } = useDownloads();
 
   const category = categoryId ? categoryById(categoryId) : undefined;
+  const items = downloads.filter((d) => d.categoryId === category?.id);
+  const downloadIds = items.map((d) => d.id);
+  useKeyboard({ downloadIds });
 
   if (!category) {
     return (
@@ -23,8 +27,6 @@ export default function CategoriesPage() {
       </PageContainer>
     );
   }
-
-  const items = downloads.filter((d) => d.categoryId === category.id);
   const completed = items.filter((d) => d.status === "completed").length;
   const active = items.filter((d) => ["downloading", "retrying", "verifying", "merging"].includes(d.status)).length;
   const failed = items.filter((d) => d.status === "failed").length;

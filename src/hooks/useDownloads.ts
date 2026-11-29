@@ -3,12 +3,20 @@ import { useDownloadStore } from "@/stores/downloadStore";
 import type { CategoryId, Download } from "@/types/download";
 
 export function percentOf(d: Download): number {
-  if (!d.totalBytes) return 0;
-  return Math.min(100, (d.downloadedBytes / d.totalBytes) * 100);
+  if (d.status === "completed") return 100;
+  if (d.totalBytes && d.totalBytes > 0) {
+    return Math.min(100, (d.downloadedBytes / d.totalBytes) * 100);
+  }
+  if (typeof d.progressPercent === "number" && Number.isFinite(d.progressPercent)) {
+    return Math.min(100, Math.max(0, d.progressPercent));
+  }
+  return 0;
 }
 
 export function etaOf(d: Download): number | null {
-  if (d.status !== "downloading" || !d.totalBytes || d.speedBps <= 0) return null;
+  if (d.status !== "downloading") return null;
+  if (typeof d.etaSeconds === "number" && d.etaSeconds >= 0) return d.etaSeconds;
+  if (!d.totalBytes || d.speedBps <= 0) return null;
   return Math.max(0, Math.round((d.totalBytes - d.downloadedBytes) / d.speedBps));
 }
 

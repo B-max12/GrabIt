@@ -1,13 +1,22 @@
 node_modules
+browser-extension/node_modules
 dist
 dist-ssr
+dist-packages
+browser-extension/dist
+browser-extension/dist-chrome
+browser-extension/dist-firefox
 coverage
 *.local
+*.log
+*.pdf
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
 .idea
+~
 
 # Rust / Tauri
 src-tauri/target
 src-tauri/gen/schemas
+src-tauri/binaries

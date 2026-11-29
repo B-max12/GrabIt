@@ -1,7 +1,7 @@
 const UNITS = ["B", "KB", "MB", "GB", "TB", "PB"] as const;
 
 export function formatBytes(bytes: number | null | undefined, decimals = 1): string {
-  if (bytes == null || Number.isNaN(bytes) || bytes < 0) return "—";
+  if (bytes == null || Number.isNaN(bytes) || bytes < 0) return "Unknown";
   if (bytes < 1024) return `${Math.round(bytes)} B`;
   let value = bytes;
   let unit = 0;

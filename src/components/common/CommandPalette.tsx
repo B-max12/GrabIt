@@ -21,6 +21,7 @@ import { useSettingsStore } from "@/stores/settingsStore";
 import { useDownloadStore } from "@/stores/downloadStore";
 import { toast } from "@/stores/notificationStore";
 import { cn } from "@/lib/utils";
+import { openDownloadsFolder } from "@/services/systemService";
 
 interface Command {
   id: string;
@@ -120,6 +121,16 @@ export function CommandPalette() {
       run: () => {
         resumeAll();
         toast({ title: "All downloads resumed" });
+      },
+    },
+    {
+      id: "action-open-folder",
+      label: "Open Downloads Folder",
+      icon: FolderOpen,
+      run: () => {
+        void openDownloadsFolder().catch(() =>
+          toast({ title: "Could not open the folder", variant: "error" })
+        );
       },
     },
     {

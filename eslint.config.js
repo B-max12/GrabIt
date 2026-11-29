@@ -2,7 +2,21 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "coverage", "src-tauri/target", "src-tauri/gen"] },
+  {
+    ignores: [
+      "dist",
+      "dist/**",
+      "browser-extension/dist/**",
+      "dist-packages/**",
+      "coverage",
+      "src-tauri/target",
+      "src-tauri/gen",
+      "scripts/**",
+      "browser-extension/scripts/**",
+      "browser-extension/build.mjs",
+      "*.mjs",
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

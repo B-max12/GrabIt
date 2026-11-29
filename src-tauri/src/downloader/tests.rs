@@ -18,8 +18,8 @@ mod tests {
     #[test]
     fn test_unique_filename_resolution() {
         let temp_dir = std::env::temp_dir();
-        let p = resolve_unique_path(&temp_dir, "non_existent_file_aurelis_test.tmp");
-        assert!(p.to_str().unwrap().contains("non_existent_file_aurelis_test.tmp"));
+        let p = resolve_unique_path(&temp_dir, "non_existent_file_grabit_test.tmp");
+        assert!(p.to_str().unwrap().contains("non_existent_file_grabit_test.tmp"));
     }
 
     #[test]
@@ -77,6 +77,14 @@ mod tests {
             created_at: 1700000000,
             updated_at: 1700000000,
             completed_at: None,
+            supports_ranges: None,
+            total_connections: Some(4),
+            subtitle_path: None,
+            thumbnail_path: None,
+            torrent_info_hash: None,
+            torrent_total_pieces: None,
+            torrent_completed_pieces: None,
+            speed_limit_bytes: None,
         };
 
         repo.insert_download(&dl).await.expect("Insert download");

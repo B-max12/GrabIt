@@ -14,6 +14,7 @@ import { CategoryIcon } from "@/components/common/CategoryIcon";
 import { EmptyState } from "@/components/common/EmptyState";
 import { DownloadProgress } from "@/components/downloads/DownloadProgress";
 import { DownloadStatusBadge } from "@/components/downloads/DownloadStatusBadge";
+import { HashVerificationBadge } from "@/components/downloads/HashVerificationBadge";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { useDownloadStore } from "@/stores/downloadStore";
@@ -23,8 +24,7 @@ import { formatBytes } from "@/utils/formatBytes";
 import { formatDuration } from "@/utils/formatDuration";
 import { formatSpeed } from "@/utils/formatSpeed";
 import { hostOf } from "@/types/common";
-
-const MOCK_SEGMENTS = [100, 100, 85, 72, 60, 45, 30, 15];
+import { ChunkProgressBar } from "@/components/downloads/ChunkProgressBar";
 
 function InfoRow({
   label,
@@ -98,7 +98,7 @@ export default function DownloadDetailsPage() {
   }
 
   const pct = percentOf(download);
-  const fmtDate = (d?: string) => (d ? new Date(d).toLocaleString() : "—");
+  const fmtDate = (d?: string) => (d ? new Date(d).toLocaleString() : "Not available");
 
   return (
     <PageContainer>
@@ -124,6 +124,14 @@ export default function DownloadDetailsPage() {
 
         <div className="flex items-center gap-2">
           <DownloadStatusBadge status={download.status} />
+          {download.status === "completed" && (
+            <HashVerificationBadge
+              downloadId={download.id}
+              checksum={download.checksum}
+              algorithm={download.checksumAlgorithm ?? "sha256"}
+              verified={download.checksumVerified}
+            />
+          )}
           {download.status === "downloading" ? (
             <Button size="sm" variant="secondary" onClick={() => pause(download.id)}>
               <Pause className="h-4 w-4" /> Pause
@@ -164,6 +172,8 @@ export default function DownloadDetailsPage() {
               value={pct}
               indeterminate={download.status === "retrying" || download.status === "verifying"}
               ariaLabel={`Progress of ${download.filename}`}
+              chunks={download.chunks}
+              totalBytes={download.totalBytes}
             />
             <div className="mt-4 flex gap-8 text-sm">
               <div>
@@ -176,22 +186,44 @@ export default function DownloadDetailsPage() {
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">Connections</p>
-                <p className="mt-0.5 font-medium tabular-nums">{download.connectionCount}</p>
+                <p className="mt-0.5 font-medium tabular-nums">
+                  {download.activeConnections !== undefined
+                    ? `${download.activeConnections} active`
+                    : download.connectionCount}
+                </p>
               </div>
             </div>
           </section>
 
           <section className="card p-6">
-            <h2 className="text-sm font-semibold">Segments</h2>
-            {/* PHASE 1 MOCK — real segment state arrives with the engine (Phase 5). */}
-            <div className="mt-4 flex gap-1.5" aria-label="Segment progress">
-              {MOCK_SEGMENTS.map((v, i) => (
-                <div key={i} className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
-                  <div className="h-full rounded-full bg-accent/80 transition-all duration-300" style={{ width: `${v}%` }} />
-                </div>
-              ))}
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-semibold">Connections & Segments</h2>
+              <span className="text-xs text-muted-foreground">
+                {download.chunks && download.chunks.length > 0
+                  ? `${download.chunks.length} chunks · ${
+                      download.chunks.filter((c) => c.status === "downloading").length
+                    } active`
+                  : "Single stream"}
+              </span>
             </div>
-            <p className="mt-2 text-xs text-muted-foreground">{MOCK_SEGMENTS.length} segments · 6 active</p>
+
+            {download.chunks && download.chunks.length > 0 ? (
+              <div className="mt-4 space-y-4">
+                <ChunkProgressBar
+                  chunks={download.chunks}
+                  totalBytes={download.totalBytes}
+                  size="lg"
+                  showLegend={true}
+                />
+              </div>
+            ) : (
+              <div className="mt-3 flex items-center gap-3 rounded-lg border border-border/40 bg-muted/20 p-3 text-xs text-muted-foreground">
+                <div className="h-2 w-2 rounded-full bg-accent animate-pulse" />
+                <span>
+                  Single connection stream ({formatBytes(download.downloadedBytes)} transferred)
+                </span>
+              </div>
+            )}
           </section>
 
           <section className="card p-6">
@@ -203,6 +235,40 @@ export default function DownloadDetailsPage() {
               <InfoRow label="Last modified" value={download.lastModified ?? "Tue, 12 Nov 2025 08:24:00 GMT"} mono />
             </dl>
             <p className="mt-3 text-xs text-muted-foreground">Sensitive headers are never displayed by default.</p>
+          </section>
+
+          <section className="card p-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-semibold">Integrity & Checksum</h2>
+              <HashVerificationBadge
+                downloadId={download.id}
+                checksum={download.checksum}
+                algorithm={download.checksumAlgorithm ?? "sha256"}
+                verified={download.checksumVerified}
+              />
+            </div>
+            <dl className="mt-3">
+              <InfoRow
+                label="Algorithm"
+                value={(download.checksumAlgorithm ?? "sha256").toUpperCase()}
+              />
+              <InfoRow
+                label="Expected Hash"
+                value={download.checksum || "None specified"}
+                mono
+                copyValue={download.checksum}
+              />
+              <InfoRow
+                label="Status"
+                value={
+                  download.checksumVerified
+                    ? "Verified ✓"
+                    : download.checksum
+                    ? "Pending verification"
+                    : "No expected hash configured"
+                }
+              />
+            </dl>
           </section>
         </div>
 

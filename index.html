@@ -3,13 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AURELIS — Downloads, refined.</title>
+    <title>Grabit — Downloads, refined.</title>
     <meta name="description" content="A modern, privacy-first, local-first download manager." />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <script>
       (function() {
         try {
-          var raw = localStorage.getItem("aurelis-ui-cache") || localStorage.getItem("aurelis-settings-web") || localStorage.getItem("aurelis-settings");
+          var raw = localStorage.getItem("grabit-ui-cache") || localStorage.getItem("grabit-settings-web") || localStorage.getItem("grabit-settings");
           var s = raw ? JSON.parse(raw) : null;
           var state = s && s.state ? s.state : s;
           var theme = state ? state.theme : "dark";

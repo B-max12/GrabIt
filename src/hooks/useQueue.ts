@@ -1,11 +1,17 @@
-import { useDownloadStore } from "@/stores/downloadStore";
+import { useQueueStore } from "@/stores/queueStore";
 import { useDownloads } from "./useDownloads";
 
+/** Queue aggregation: real queue entries + the live active count for slots. */
 export function useQueue() {
-  const { queued } = useDownloads();
-  const moveQueueItem = useDownloadStore((s) => s.moveQueueItem);
-  const remove = useDownloadStore((s) => s.remove);
-  const resumeAll = useDownloadStore((s) => s.resumeAll);
-  const pauseAll = useDownloadStore((s) => s.pauseAll);
-  return { queueItems: queued, moveQueueItem, remove, resumeAll, pauseAll };
+  const queueItems = useQueueStore((s) => s.items);
+  const status = useQueueStore((s) => s.status);
+  const maxConcurrent = useQueueStore((s) => s.maxConcurrent);
+  const { active } = useDownloads();
+  return {
+    queueItems,
+    status,
+    maxConcurrent,
+    activeCount: active.length,
+    running: status !== "paused",
+  };
 }

@@ -5,6 +5,11 @@ import { TopBar } from "@/components/layout/TopBar";
 import { StatusBar } from "@/components/layout/StatusBar";
 import { CommandPalette } from "@/components/common/CommandPalette";
 import { AddDownloadDialog } from "@/components/dialogs/AddDownloadDialog";
+import { PlaylistDialog } from "@/components/dialogs/PlaylistDialog";
+import { TorrentDialog } from "@/components/dialogs/TorrentDialog";
+import { ToolchainSetupDialog } from "@/components/dialogs/ToolchainSetupDialog";
+import { ClipboardToast } from "@/components/common/ClipboardToast";
+import { ShortcutsOverlay } from "@/components/common/ShortcutsOverlay";
 import { Toaster } from "@/components/ui/toaster";
 import { useUiStore } from "@/stores/uiStore";
 import { useDownloads } from "@/hooks/useDownloads";
@@ -48,6 +53,11 @@ export default function AppLayout() {
       <StatusBar totalSpeed={totalSpeed} activeCount={active.length} />
       <CommandPalette />
       <AddDownloadDialog />
+      <PlaylistDialog />
+      <TorrentDialog />
+      <ClipboardToast />
+      <ShortcutsOverlay />
+      <ToolchainSetupDialog />
       <Toaster />
     </div>
   );

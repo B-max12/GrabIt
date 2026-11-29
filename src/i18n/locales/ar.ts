@@ -1,0 +1,103 @@
+import type { Translations } from "./en";
+
+export const ar: Translations = {
+  // Navigation & Shell
+  "nav.downloads": "التنزيلات",
+  "nav.history": "السجل",
+  "nav.queues": "قوائم الانتظار",
+  "nav.statistics": "الإحصائيات",
+  "nav.settings": "الإعدادات",
+  "nav.browserExtension": "ملحق المتصفح",
+  "nav.newDownload": "تنزيل جديد",
+
+  // Common Actions
+  "action.download": "تنزيل",
+  "action.pause": "إيقاف مؤقت",
+  "action.resume": "استئناف",
+  "action.cancel": "إلغاء",
+  "action.delete": "حذف",
+  "action.remove": "إزالة",
+  "action.retry": "إعادة المحاولة",
+  "action.verify": "التحقق من التجزئة",
+  "action.clear": "مسح",
+  "action.save": "حفظ",
+  "action.apply": "تطبيق",
+  "action.export": "تصدير",
+  "action.import": "استيراد",
+  "action.browse": "استعراض",
+  "action.copyUrl": "نسخ الرابط",
+  "action.copyPath": "نسخ المسار",
+  "action.openFile": "فتح الملف",
+  "action.openFolder": "فتح المجلد",
+  "action.speedLimit": "حد السرعة",
+
+  // Downloads Page
+  "downloads.title": "التنزيلات",
+  "downloads.description": "إدارة ومراقبة تدفقات التنزيل فائقة السرعة.",
+  "downloads.pauseAll": "إيقاف الكل مؤقتاً",
+  "downloads.resumeAll": "استئناف الكل",
+  "downloads.searchPlaceholder": "البحث في التنزيلات (Ctrl+F)...",
+  "downloads.emptyActive": "لا توجد تنزيلات نشطة.",
+  "downloads.emptyAll": "لا توجد تنزيلات في قائمة الانتظار.",
+  "downloads.speed": "السرعة",
+  "downloads.eta": "الوقت المتبقي",
+  "downloads.size": "الحجم",
+  "downloads.status": "الحالة",
+
+  // Categories
+  "category.all": "الكل",
+  "category.videos": "فيديو",
+  "category.audio": "صوتيات",
+  "category.documents": "مستندات",
+  "category.images": "صور",
+  "category.archives": "أرشيفات",
+  "category.software": "برامج",
+  "category.other": "أخرى",
+
+  // Statuses
+  "status.queued": "في الانتظار",
+  "status.analyzing": "جارٍ التحليل",
+  "status.waiting": "قيد الانتظار",
+  "status.downloading": "جارٍ التنزيل",
+  "status.paused": "متوقف مؤقتاً",
+  "status.retrying": "إعادة المحاولة",
+  "status.verifying": "جارٍ التحقق",
+  "status.merging": "جارٍ الدمج",
+  "status.completed": "مكتمل",
+  "status.failed": "فشل",
+  "status.cancelled": "ملغى",
+
+  // History Page
+  "history.title": "سجل التنزيلات",
+  "history.description": "سجلات التنزيل المكتملة والمؤرشفة.",
+  "history.clearAll": "مسح السجل",
+  "history.empty": "السجل فارغ.",
+  "history.searchPlaceholder": "البحث في التنزيلات المكتملة...",
+
+  // Settings Page
+  "settings.title": "الإعدادات",
+  "settings.description": "تكوين المظهر والشبكة والتخزين والخصوصية.",
+  "settings.general": "عام",
+  "settings.appearance": "المظهر",
+  "settings.theme": "السمة",
+  "settings.language": "اللغة",
+  "settings.accent": "لون التمييز",
+  "settings.density": "كثافة التخطيط",
+  "settings.downloads": "التنزيلات",
+  "settings.defaultLocation": "الموقع الافتراضي",
+  "settings.maxConcurrent": "الحد الأقصى للتنزيلات المتزامنة",
+  "settings.connectionsPerDownload": "الاتصالات لكل تنزيل",
+  "settings.conflictBehavior": "سلوك تعارض الملفات",
+  "settings.network": "السرعة والشبكة",
+  "settings.globalSpeedLimit": "حد السرعة الإجمالي",
+  "settings.aria2Engine": "محرك Aria2 فائق الأداء",
+  "settings.proxy": "توجيه شبكة البروكسي",
+
+  // Dialogs & Universal Import/Export
+  "dialog.importTitle": "استيراد التنزيلات",
+  "dialog.importDescription": "استيراد روابط من IDM (.ef2) أو JDownloader (.crawljob) أو ملف نصي أو CSV.",
+  "dialog.exportTitle": "تصدير التنزيلات",
+  "dialog.exportDescription": "تصدير قائمتك إلى ملف Grabit JSON أو CSV أو سكريبت Wget أو Aria2.",
+  "dialog.deleteTitle": "حذف الملف؟",
+  "dialog.deleteDescription": "سيتم حذف هذا الملف وسجله بشكل نهائي.",
+};

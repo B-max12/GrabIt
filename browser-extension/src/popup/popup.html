@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grabit</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <img src="icons/icon-48.png" class="mark" alt="Grabit" />
+    <div class="header-meta">
+      <h1>GRABIT</h1>
+      <p>Browser Companion · v2.7.1</p>
+    </div>
+    <div id="status" class="status-pill" title="Connection status">
+      <span class="dot"></span>
+      <span id="status-text">Checking…</span>
+    </div>
+  </header>
+
+  <div class="quick-bar">
+    <label class="toggle-row" for="auto-intercept-toggle" title="Automatically intercept browser downloads larger than threshold">
+      <span>Auto-Catch Browser Downloads</span>
+      <input type="checkbox" id="auto-intercept-toggle" />
+    </label>
+  </div>
+
+  <nav class="popup-tabs">
+    <button id="tab-grab-btn" class="tab-btn active">Grab <span id="grab-count-badge" class="tab-count hidden">0</span></button>
+    <button id="tab-active-btn" class="tab-btn">Active <span id="active-count-badge" class="tab-count hidden">0</span></button>
+    <button id="tab-batch-btn" class="tab-btn">Batch <span id="batch-total-badge" class="tab-count hidden">0</span></button>
+  </nav>
+
+  <main>
+    <!-- 1. Grab View -->
+    <div id="grab-view">
+      <div id="streams-section" class="hidden">
+        <div class="section-heading">Detected Media &amp; Streams</div>
+        <div id="streams-list" class="streams-list"></div>
+      </div>
+
+      <div id="detection-panel" class="panel hidden">
+        <div class="row">
+          <span class="label">Current Page</span>
+          <span id="page-title" class="value truncate">Current Page</span>
+        </div>
+        <div class="row">
+          <span class="label">Primary Resource</span>
+          <span id="res-desc" class="value truncate">Ready</span>
+        </div>
+        <button id="download-btn" class="btn primary">Grab Primary Media</button>
+      </div>
+
+      <div id="empty-panel" class="panel">
+        <p class="muted">No direct media streams captured yet on this tab.</p>
+      </div>
+
+      <button id="download-page-btn" class="btn secondary" style="margin-top: 8px;">Download Current Page / Video URL</button>
+    </div>
+
+    <!-- 2. Active Mini-Queue View -->
+    <div id="active-view" class="hidden">
+      <div class="active-summary">
+        <span class="muted">Total Speed</span>
+        <span id="total-speed" class="speed-text">0 KB/s</span>
+      </div>
+      <div id="active-list" class="active-list">
+        <p class="muted empty-note">No active or recent downloads.</p>
+      </div>
+    </div>
+
+    <!-- 3. Batch Grabber View -->
+    <div id="batch-view" class="hidden">
+      <div class="batch-filter-bar">
+        <button class="filter-chip active" data-filter="all">All</button>
+        <button class="filter-chip" data-filter="video">Video</button>
+        <button class="filter-chip" data-filter="audio">Audio</button>
+        <button class="filter-chip" data-filter="document">Doc</button>
+        <button class="filter-chip" data-filter="image">Image</button>
+        <button class="filter-chip" data-filter="archive">Zip</button>
+      </div>
+
+      <div class="batch-select-bar">
+        <label class="select-all-label">
+          <input type="checkbox" id="batch-select-all" checked />
+          <span>Select All</span>
+        </label>
+        <span id="batch-count-label" class="muted" style="font-size: 11px;">0 selected</span>
+      </div>
+
+      <div id="batch-list" class="batch-list">
+        <p class="muted empty-note">Scanning page media…</p>
+      </div>
+
+      <button id="batch-download-btn" class="btn primary" style="margin-top: 8px;">Queue Selected to Grabit</button>
+    </div>
+
+    <p id="result" class="result hidden"></p>
+  </main>
+
+  <footer>
+    <button id="open-app-btn" class="btn-text">Open Grabit</button>
+    <button id="open-folder-btn" class="btn-text">Downloads Folder</button>
+    <button id="options-btn" class="btn-text">Options</button>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

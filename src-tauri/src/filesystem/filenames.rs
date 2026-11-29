@@ -1,8 +1,21 @@
 use std::path::{Path, PathBuf};
 
+const MAX_STEM_BYTES: usize = 120;
+
+fn truncate_utf8_bytes(s: &str, max_bytes: usize) -> &str {
+    if s.len() <= max_bytes {
+        return s;
+    }
+    let mut end = max_bytes;
+    while end > 0 && !s.is_char_boundary(end) {
+        end -= 1;
+    }
+    s[..end].trim_end()
+}
+
 pub fn sanitize_filename(name: &str) -> String {
     let forbidden = ['/', '\\', '?', '%', '*', ':', '|', '"', '<', '>', '\0'];
-    let mut cleaned: String = name
+    let cleaned: String = name
         .chars()
         .filter(|c| !forbidden.contains(c) && !c.is_control())
         .collect();
@@ -12,12 +25,31 @@ pub fn sanitize_filename(name: &str) -> String {
         return "download".to_string();
     }
 
-    // Limit length to 255 bytes
-    if cleaned.len() > 255 {
-        cleaned.truncate(255);
-    }
+    // Preserve extension while capping stem length safely under OS 255-byte limits
+    // (leaving headroom for .f401.mp4.part / .grabit.part / " (1)" suffixes).
+    let path = Path::new(trimmed);
+    let ext = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .filter(|e| !e.is_empty() && e.len() <= 12);
 
-    cleaned
+    if let Some(ext_str) = ext {
+        let stem = path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("download")
+            .trim();
+        let short_stem = truncate_utf8_bytes(stem, MAX_STEM_BYTES);
+        let safe_stem = if short_stem.is_empty() { "download" } else { short_stem };
+        format!("{}.{}", safe_stem, ext_str)
+    } else {
+        let short = truncate_utf8_bytes(trimmed, MAX_STEM_BYTES);
+        if short.is_empty() {
+            "download".to_string()
+        } else {
+            short.to_string()
+        }
+    }
 }
 
 pub fn resolve_unique_path(dir: &Path, filename: &str) -> PathBuf {

@@ -1,7 +1,7 @@
 import type { AccentId } from "@/lib/accents";
 
 export interface Settings {
-  theme: "light" | "dark" | "system";
+  theme: "light" | "dark" | "oled" | "system";
   accent: AccentId;
   density: "comfortable" | "compact";
   animations: "full" | "reduced" | "off";
@@ -24,13 +24,22 @@ export interface Settings {
   retryAttempts: number;
   retryDelay: "exponential" | "fixed" | "linear";
   connectionStrategy: "conservative" | "balanced" | "aggressive";
-  // Notifications
+  allowPrivateRedirects?: boolean;
+  // Notifications & Sound
   notifications: {
     completed: boolean;
     failed: boolean;
     queueCompleted: boolean;
     attention: boolean;
   };
+  soundEnabled?: boolean;
+  soundVolume?: number;
+  // Floating Drop Target
+  dropTargetEnabled?: boolean;
+  // LAN Remote
+  webRemoteEnabled?: boolean;
+  webRemotePort?: number;
+  webRemotePin?: string;
   // Privacy
   clipboardMonitor: boolean;
   localHistory: boolean;
@@ -44,7 +53,24 @@ export interface Settings {
   proxyType: "http" | "https" | "socks5";
   proxyHost: string;
   proxyPort: number;
+  proxyAuth?: boolean;
+  proxyUser?: string;
+  proxyPass?: string;
   maxTotalConnections: number;
+  // Aria2 engine
+  aria2Enabled?: boolean;
+  aria2Connections?: number;
+  aria2SplitSizeMb?: number;
+  // Media tools
+  extractSubtitles?: boolean;
+  subtitleLanguages?: string;
+  embedThumbnails?: boolean;
+  toolchainPromptDismissed?: boolean;
+  // Post-download automation
+  autoExtractArchives?: boolean;
+  autoExtractDeleteArchive?: boolean;
+  postDownloadScript?: string;
+  smartRoutingRules?: import("./schedule").RoutingRule[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -68,7 +94,14 @@ export const DEFAULT_SETTINGS: Settings = {
   retryAttempts: 5,
   retryDelay: "exponential",
   connectionStrategy: "balanced",
+  allowPrivateRedirects: false,
   notifications: { completed: true, failed: true, queueCompleted: true, attention: true },
+  soundEnabled: true,
+  soundVolume: 0.7,
+  dropTargetEnabled: false,
+  webRemoteEnabled: false,
+  webRemotePort: 9876,
+  webRemotePin: "1234",
   clipboardMonitor: false,
   localHistory: true,
   telemetry: false,
@@ -79,5 +112,16 @@ export const DEFAULT_SETTINGS: Settings = {
   proxyType: "http",
   proxyHost: "",
   proxyPort: 0,
+  proxyAuth: false,
+  proxyUser: "",
+  proxyPass: "",
   maxTotalConnections: 16,
+  aria2Enabled: false,
+  aria2Connections: 16,
+  aria2SplitSizeMb: 5,
+  autoExtractArchives: false,
+  autoExtractDeleteArchive: false,
+  postDownloadScript: "",
+  smartRoutingRules: [],
+  toolchainPromptDismissed: false,
 };

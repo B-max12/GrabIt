@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Grabit
+Comment=Downloads, refined. Modern, local-first download manager.
+Exec=/home/awab/.local/bin/grabit %U
+Icon=grabit
+Terminal=false
+Type=Application
+Categories=Network;FileTransfer;
+StartupNotify=true
+MimeType=x-scheme-handler/magnet;x-scheme-handler/grabit;
+Keywords=download;manager;video;torrent;
+StartupWMClass=grabit

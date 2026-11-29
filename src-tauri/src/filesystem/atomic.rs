@@ -3,7 +3,7 @@ use tokio::fs::{self, File, OpenOptions};
 
 pub fn part_file_path(final_path: &Path) -> PathBuf {
     let mut s = final_path.as_os_str().to_os_string();
-    s.push(".aurelis.part");
+    s.push(".grabit.part");
     PathBuf::from(s)
 }
 

@@ -47,6 +47,15 @@ export function categoryById(id: string): Category | undefined {
   return CATEGORIES.find((c) => c.id === id);
 }
 
+export interface ChunkProgress {
+  index: number;
+  startByte: number;
+  endByte: number;
+  currentByte: number;
+  speed: number;
+  status: string;
+}
+
 export interface Download {
   id: string;
   url: string;
@@ -59,16 +68,24 @@ export interface Download {
   fileExtension?: string;
   totalBytes?: number;
   downloadedBytes: number;
+  progressPercent?: number;
   speedBps: number;
   etaSeconds?: number | null;
   supportsResume: boolean;
   connectionCount: number;
+  activeConnections?: number;
+  chunks?: ChunkProgress[];
   checksum?: string;
   checksumAlgorithm?: string;
+  checksumVerified?: boolean;
   etag?: string;
   lastModified?: string;
   errorCode?: string;
   errorMessage?: string;
+  speedLimitBytes?: number | null;
+  retryInSec?: number;
+  retryAttempt?: number;
+  maxRetries?: number;
   createdAt: string;
   startedAt?: string;
   completedAt?: string;

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grabit Extension Options</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="header">
+    <img src="icons/icon-48.png" alt="Grabit" />
+    <div>
+      <h1>Grabit Extension Options</h1>
+      <p class="muted">Zero-config companion bridge, auto-catch browser downloads &amp; deep stream detection.</p>
+    </div>
+  </div>
+
+  <section>
+    <h2>Desktop Connection</h2>
+    <p class="hint">
+      Grabit connects automatically over the local loopback bridge (<code>127.0.0.1:49876</code>). No Extension ID setup required.
+    </p>
+    <div class="row">
+      <button id="test">Test Connection</button>
+      <span id="connection" class="status-text">Checking…</span>
+    </div>
+    <p class="hint" style="margin-top: 8px;">
+      Optional Extension ID (only needed for offline Native Messaging wake-up):
+      <code id="extension-id">Loading</code>
+      <button id="copy" class="small">Copy</button>
+    </p>
+  </section>
+
+  <section>
+    <h2>Auto-Catch Browser Downloads</h2>
+    <div class="row">
+      <input type="checkbox" id="auto-intercept" />
+      <label for="auto-intercept">Automatically intercept archives, installers, videos &amp; large files in Grabit</label>
+    </div>
+    <div class="row">
+      <label for="min-size">Minimum file size threshold (MB):</label>
+      <input type="number" id="min-size" min="0.5" max="1000" step="0.5" value="1" />
+    </div>
+    <p class="hint">
+      Tip: Hold <strong>Alt</strong> while clicking any link to let the browser download it normally.
+    </p>
+  </section>
+
+  <section>
+    <h2>Media &amp; Stream Detection</h2>
+    <div class="row">
+      <input type="checkbox" id="detection" />
+      <label for="detection">Show floating Grabit pill on videos and detect page media</label>
+    </div>
+    <p class="hint">
+      Runs strictly on your computer. Page cookies and streams are sent only to your local Grabit desktop app when you download.
+    </p>
+  </section>
+
+  <script src="options.js"></script>
+</body>
+</html>

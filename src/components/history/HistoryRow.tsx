@@ -6,13 +6,21 @@ import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { useDownloadStore } from "@/stores/downloadStore";
 import { toast } from "@/stores/notificationStore";
+import { openDownloadFile, revealDownloadFile } from "@/services/systemService";
+import { tauriCommandError } from "@/services/tauri";
 import { formatBytes } from "@/utils/formatBytes";
 import { categoryById, type Download } from "@/types/download";
+import { useSelectionStore } from "@/stores/selectionStore";
+import { cn } from "@/lib/utils";
 
 export function HistoryRow({ download }: { download: Download }) {
   const remove = useDownloadStore((s) => s.remove);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const category = categoryById(download.categoryId);
+
+  const isSelected = useSelectionStore((s) => s.selectedIds.has(download.id));
+  const isCursor = useSelectionStore((s) => s.cursorId === download.id);
+  const selectSingle = useSelectionStore((s) => s.selectSingle);
 
   const copyPath = async () => {
     try {
@@ -25,7 +33,15 @@ export function HistoryRow({ download }: { download: Download }) {
 
   return (
     <>
-      <article className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 md:grid-cols-[minmax(0,2.2fr)_110px_90px_150px_140px] hover:bg-muted/40 transition-colors">
+      <article
+        onClick={() => selectSingle(download.id)}
+        className={cn(
+          "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 md:grid-cols-[minmax(0,2.2fr)_110px_90px_150px_140px] transition-all cursor-pointer",
+          isSelected || isCursor
+            ? "bg-accent/10 ring-1 ring-accent/40 shadow-xs border-l-2 border-accent"
+            : "hover:bg-muted/40"
+        )}
+      >
         <div className="flex min-w-0 items-center gap-3">
           <CategoryIcon categoryId={download.categoryId} className="h-4 w-4 shrink-0 text-muted-foreground" />
           <Link
@@ -46,7 +62,7 @@ export function HistoryRow({ download }: { download: Download }) {
                 day: "numeric",
                 year: "numeric",
               })
-            : "—"}
+            : "Completed"}
         </span>
         <div className="flex items-center justify-end gap-0.5">
           <Button
@@ -55,10 +71,13 @@ export function HistoryRow({ download }: { download: Download }) {
             aria-label={`Open ${download.filename}`}
             title="Open"
             onClick={() =>
-              toast({
-                title: "Opening files requires shell integration",
-                description: "Native opener arrives in desktop integration phase.",
-              })
+              void openDownloadFile(download.id).catch((err) =>
+                toast({
+                  title: "Could not open the file",
+                  description: tauriCommandError(err).message,
+                  variant: "error",
+                })
+              )
             }
           >
             <ExternalLink className="h-4 w-4" />
@@ -69,10 +88,13 @@ export function HistoryRow({ download }: { download: Download }) {
             aria-label={`Open folder for ${download.filename}`}
             title="Open Folder"
             onClick={() =>
-              toast({
-                title: "Opening folders requires shell integration",
-                description: "Native opener arrives in desktop integration phase.",
-              })
+              void revealDownloadFile(download.id).catch((err) =>
+                toast({
+                  title: "Could not open the folder",
+                  description: tauriCommandError(err).message,
+                  variant: "error",
+                })
+              )
             }
           >
             <FolderOpen className="h-4 w-4" />
@@ -106,7 +128,7 @@ export function HistoryRow({ download }: { download: Download }) {
         description={`“${download.filename}” will be permanently removed. This cannot be undone.`}
         confirmLabel="Delete File"
         onConfirm={() => {
-          remove(download.id);
+          void remove(download.id);
           toast({ title: "File deleted", description: download.filename });
         }}
       />

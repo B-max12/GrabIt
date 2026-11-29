@@ -49,21 +49,34 @@ CREATE TABLE IF NOT EXISTS categories (
 CREATE TABLE IF NOT EXISTS queues (
     id TEXT PRIMARY KEY NOT NULL,
     name TEXT NOT NULL,
-    is_active INTEGER NOT NULL DEFAULT 0,
-    max_concurrent INTEGER NOT NULL DEFAULT 3,
-    created_at INTEGER NOT NULL
+    status TEXT NOT NULL DEFAULT 'running',
+    max_concurrent_downloads INTEGER NOT NULL DEFAULT 3,
+    scheduled_start_at TEXT,
+    scheduled_stop_at TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
 );
 
+INSERT OR IGNORE INTO queues (id, name, status, max_concurrent_downloads, created_at, updated_at)
+VALUES ('main', 'Main', 'running', 3, unixepoch(), unixepoch());
+
 CREATE TABLE IF NOT EXISTS queue_items (
+    id TEXT PRIMARY KEY NOT NULL,
     queue_id TEXT NOT NULL REFERENCES queues(id) ON DELETE CASCADE,
     download_id TEXT NOT NULL REFERENCES downloads(id) ON DELETE CASCADE,
     position INTEGER NOT NULL,
-    PRIMARY KEY(queue_id, download_id)
+    priority TEXT NOT NULL DEFAULT 'normal',
+    created_at INTEGER NOT NULL,
+    UNIQUE(queue_id, download_id)
 );
 
 CREATE TABLE IF NOT EXISTS statistics (
-    date TEXT PRIMARY KEY NOT NULL,
-    bytes_downloaded INTEGER NOT NULL DEFAULT 0,
-    files_completed INTEGER NOT NULL DEFAULT 0,
-    files_failed INTEGER NOT NULL DEFAULT 0
+    id TEXT PRIMARY KEY NOT NULL,
+    date TEXT UNIQUE NOT NULL,
+    downloaded_bytes INTEGER NOT NULL DEFAULT 0,
+    completed_downloads INTEGER NOT NULL DEFAULT 0,
+    failed_downloads INTEGER NOT NULL DEFAULT 0,
+    average_speed INTEGER NOT NULL DEFAULT 0,
+    peak_speed INTEGER NOT NULL DEFAULT 0
 );
+

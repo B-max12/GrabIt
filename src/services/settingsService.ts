@@ -2,8 +2,8 @@ import { DEFAULT_SETTINGS, type Settings } from "@/types/settings";
 import { appSettingsSchema } from "@/utils/validators";
 import { isTauri, tauriInvoke } from "./tauri";
 
-const WEB_KEY = "aurelis-settings-web";
-const CACHE_KEY = "aurelis-ui-cache";
+const WEB_KEY = "grabit-settings-web";
+const CACHE_KEY = "grabit-ui-cache";
 const SAVE_DEBOUNCE_MS = 400;
 
 let pending: Settings | null = null;
@@ -116,3 +116,28 @@ export async function resetSettings(): Promise<void> {
 if (typeof window !== "undefined") {
   window.addEventListener("beforeunload", () => flushSettings());
 }
+
+export interface ProxyTestResult {
+  success: boolean;
+  latencyMs?: number;
+  message: string;
+}
+
+export async function testProxyConnection(settings: Settings): Promise<ProxyTestResult> {
+  if (isTauri()) {
+    try {
+      return await tauriInvoke<ProxyTestResult>("test_proxy_connection", { settings });
+    } catch (err: any) {
+      return {
+        success: false,
+        message: err?.message || String(err),
+      };
+    }
+  }
+  return {
+    success: true,
+    latencyMs: 42,
+    message: "Proxy simulation ok (web mode)",
+  };
+}
+
