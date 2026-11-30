@@ -1,12 +1,16 @@
 import React, { useEffect, useState } from "react";
 import {
+  Archive,
   CheckCircle2,
+  Cookie,
   DownloadCloud,
   FileCode2,
   Folder,
   RefreshCw,
+  ShieldCheck,
   Sparkles,
   Subtitles,
+  Tag,
   Image as ImageIcon,
   Video,
   XCircle,
@@ -37,6 +41,11 @@ export const ToolchainCard: React.FC<ToolchainCardProps> = ({ focused = false })
   const extractSubs = useSettingsStore((s) => s.extractSubtitles ?? false);
   const subLangs = useSettingsStore((s) => s.subtitleLanguages ?? "en,es");
   const embedThumb = useSettingsStore((s) => s.embedThumbnails ?? true);
+  const embedMeta = useSettingsStore((s) => s.embedMetadata ?? true);
+  const sponsorBlock = useSettingsStore((s) => s.sponsorblockEnabled ?? false);
+  const cookiesBrowser = useSettingsStore((s) => s.cookiesBrowser ?? "");
+  const useArchive = useSettingsStore((s) => s.useDownloadArchive ?? false);
+  const autoUpdateYtdlp = useSettingsStore((s) => s.autoUpdateYtdlpOnError ?? true);
   const updateSettings = useSettingsStore((s) => s.update);
 
   const [status, setStatus] = useState<ToolchainStatus | null>(null);
@@ -391,6 +400,94 @@ export const ToolchainCard: React.FC<ToolchainCardProps> = ({ focused = false })
                   id="pref-thumb"
                   checked={embedThumb}
                   onCheckedChange={(val) => updateSettings({ embedThumbnails: val })}
+                />
+              </div>
+
+              <div className="flex items-center justify-between py-1">
+                <div className="space-y-0.5">
+                  <Label htmlFor="pref-meta" className="text-xs font-medium cursor-pointer flex items-center gap-1.5">
+                    <Tag className="w-3.5 h-3.5 text-accent" /> Embed Metadata &amp; Chapters
+                  </Label>
+                  <p className="text-[11px] text-muted-foreground">
+                    Write title, artist, album tags and video chapter markers into downloaded media.
+                  </p>
+                </div>
+                <Switch
+                  id="pref-meta"
+                  checked={embedMeta}
+                  onCheckedChange={(val) => updateSettings({ embedMetadata: val })}
+                />
+              </div>
+
+              <div className="flex items-center justify-between py-1">
+                <div className="space-y-0.5">
+                  <Label htmlFor="pref-sponsorblock" className="text-xs font-medium cursor-pointer flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-accent" /> SponsorBlock (Skip Sponsors)
+                  </Label>
+                  <p className="text-[11px] text-muted-foreground">
+                    Automatically remove sponsor and self-promo segments from YouTube videos.
+                  </p>
+                </div>
+                <Switch
+                  id="pref-sponsorblock"
+                  checked={sponsorBlock}
+                  onCheckedChange={(val) => updateSettings({ sponsorblockEnabled: val })}
+                />
+              </div>
+
+              <div className="flex items-center justify-between py-1 gap-3">
+                <div className="space-y-0.5">
+                  <Label htmlFor="pref-cookies" className="text-xs font-medium cursor-pointer flex items-center gap-1.5">
+                    <Cookie className="w-3.5 h-3.5 text-accent" /> Browser Cookie Sync (yt-dlp)
+                  </Label>
+                  <p className="text-[11px] text-muted-foreground">
+                    Use your browser session to unlock age-restricted, private, Instagram, and TikTok videos.
+                  </p>
+                </div>
+                <select
+                  id="pref-cookies"
+                  value={cookiesBrowser}
+                  onChange={(e) => updateSettings({ cookiesBrowser: e.target.value })}
+                  className="h-8 rounded-md border border-border bg-surface-subtle px-2.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-accent"
+                >
+                  <option value="">Disabled</option>
+                  <option value="chrome">Google Chrome</option>
+                  <option value="brave">Brave</option>
+                  <option value="firefox">Firefox</option>
+                  <option value="edge">Microsoft Edge</option>
+                  <option value="chromium">Chromium</option>
+                </select>
+              </div>
+
+              <div className="flex items-center justify-between py-1">
+                <div className="space-y-0.5">
+                  <Label htmlFor="pref-archive" className="text-xs font-medium cursor-pointer flex items-center gap-1.5">
+                    <Archive className="w-3.5 h-3.5 text-accent" /> Skip Already Downloaded Videos (Archive)
+                  </Label>
+                  <p className="text-[11px] text-muted-foreground">
+                    Track downloaded video IDs so re-running playlists or channels only downloads new uploads.
+                  </p>
+                </div>
+                <Switch
+                  id="pref-archive"
+                  checked={useArchive}
+                  onCheckedChange={(val) => updateSettings({ useDownloadArchive: val })}
+                />
+              </div>
+
+              <div className="flex items-center justify-between py-1">
+                <div className="space-y-0.5">
+                  <Label htmlFor="pref-autoupdate-ytdlp" className="text-xs font-medium cursor-pointer flex items-center gap-1.5">
+                    <RefreshCw className="w-3.5 h-3.5 text-accent" /> Auto-Update yt-dlp on Extractor Error
+                  </Label>
+                  <p className="text-[11px] text-muted-foreground">
+                    Automatically refresh yt-dlp and retry once if YouTube or a site changes its anti-bot rules.
+                  </p>
+                </div>
+                <Switch
+                  id="pref-autoupdate-ytdlp"
+                  checked={autoUpdateYtdlp}
+                  onCheckedChange={(val) => updateSettings({ autoUpdateYtdlpOnError: val })}
                 />
               </div>
             </div>

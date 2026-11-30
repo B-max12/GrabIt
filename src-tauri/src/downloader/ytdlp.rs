@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::process::Stdio;
 use std::time::Duration;
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, Manager};
 use tokio::io::AsyncBufReadExt;
 use tokio_util::sync::CancellationToken;
 
@@ -58,6 +58,10 @@ struct YtdlpRunOptions<'a> {
     extract_subtitles: bool,
     subtitle_langs: &'a str,
     embed_thumbnails: bool,
+    embed_metadata: bool,
+    sponsorblock_enabled: bool,
+    cookies_browser: Option<&'a str>,
+    archive_path: Option<&'a Path>,
     clip_start: Option<&'a str>,
     clip_end: Option<&'a str>,
     extra_headers: &'a HashMap<String, String>,
@@ -109,10 +113,19 @@ async fn run_ytdlp_pass(
         }
     }
 
-    if let Ok(cookie_browser) = std::env::var("GRABIT_COOKIE_BROWSER") {
+    if let Some(browser) = opts.cookies_browser {
+        let trimmed = browser.trim();
+        if !trimmed.is_empty() && !trimmed.eq_ignore_ascii_case("none") {
+            cmd.arg("--cookies-from-browser").arg(trimmed);
+        }
+    } else if let Ok(cookie_browser) = std::env::var("GRABIT_COOKIE_BROWSER") {
         if !cookie_browser.trim().is_empty() {
             cmd.arg("--cookies-from-browser").arg(&cookie_browser);
         }
+    }
+
+    if let Some(archive) = opts.archive_path {
+        cmd.arg("--download-archive").arg(archive);
     }
 
     // Apply per-download browser session headers (Cookie, Referer, User-Agent)
@@ -163,6 +176,16 @@ async fn run_ytdlp_pass(
     if opts.embed_thumbnails {
         cmd.arg("--embed-thumbnail");
         cmd.arg("--write-thumbnail");
+    }
+
+    if opts.embed_metadata {
+        cmd.arg("--embed-metadata");
+        cmd.arg("--embed-chapters");
+    }
+
+    if opts.sponsorblock_enabled {
+        cmd.arg("--sponsorblock-remove")
+            .arg("sponsor,selfpromo,interaction");
     }
 
     cmd.stdout(Stdio::piped());
@@ -490,6 +513,24 @@ pub async fn execute_ytdlp_download(
     let dest_str = target_dest.to_string_lossy().to_string();
     let extra_headers = repo.get_download_headers(&record.id).await;
 
+    let embed_metadata = settings.as_ref().map(|s| s.embed_metadata).unwrap_or(true);
+    let sponsorblock_enabled = settings.as_ref().map(|s| s.sponsorblock_enabled).unwrap_or(false);
+    let auto_update_ytdlp = settings
+        .as_ref()
+        .map(|s| s.auto_update_ytdlp_on_error)
+        .unwrap_or(true);
+    let cookies_browser_owned = settings
+        .as_ref()
+        .map(|s| s.cookies_browser.trim().to_string())
+        .filter(|b| !b.is_empty() && !b.eq_ignore_ascii_case("none"));
+    let archive_path_owned = if settings.as_ref().map(|s| s.use_download_archive).unwrap_or(false) {
+        app.as_ref()
+            .and_then(|h| h.path().app_data_dir().ok())
+            .map(|d| d.join("ytdlp-archive.txt"))
+    } else {
+        None
+    };
+
     // Pass 1: Full requested options (with aria2c acceleration if installed)
     let pass1_opts = YtdlpRunOptions {
         ytdlp_bin: &ytdlp,
@@ -501,6 +542,10 @@ pub async fn execute_ytdlp_download(
         extract_subtitles,
         subtitle_langs: &subtitle_langs,
         embed_thumbnails,
+        embed_metadata,
+        sponsorblock_enabled,
+        cookies_browser: cookies_browser_owned.as_deref(),
+        archive_path: archive_path_owned.as_deref(),
         clip_start: clip_start.as_deref(),
         clip_end: clip_end.as_deref(),
         extra_headers: &extra_headers,
@@ -510,23 +555,31 @@ pub async fn execute_ytdlp_download(
     let mut outcome = run_ytdlp_pass(&app, &repo, &record, &cancel_token, &pass1_opts).await?;
 
     // Smart Zero-Failure Recovery (Pass 2):
-    // If subtitles (YouTube HTTP 429), thumbnail embedding, aria2c, or a strict format selector failed,
-    // automatically retry cleanly without non-essential extras so the video STILL downloads!
+    // If subtitles (YouTube HTTP 429), thumbnail/metadata embedding, cookies DB lock, SponsorBlock,
+    // aria2c, or a strict format selector failed, automatically retry cleanly so the video STILL downloads!
     if let PassOutcome::Failed { ref raw_error, .. } = outcome {
         let lower = raw_error.to_lowercase();
+        let cookie_err = cookies_browser_owned.is_some()
+            && (lower.contains("cookie")
+                || lower.contains("could not copy")
+                || lower.contains("keyring")
+                || lower.contains("dpapi")
+                || lower.contains("sqlite"));
         let subtitle_or_thumb_err = extract_subtitles
             || embed_thumbnails
+            || sponsorblock_enabled
             || lower.contains("subtitle")
             || lower.contains("429")
             || lower.contains("too many requests")
             || lower.contains("thumbnail")
+            || lower.contains("sponsorblock")
             || lower.contains("postprocessing");
         let format_err = lower.contains("requested format is not available");
         let downloader_err = lower.contains("aria2c");
 
-        if subtitle_or_thumb_err || format_err || downloader_err {
+        if cookie_err || subtitle_or_thumb_err || format_err || downloader_err {
             tracing::warn!(
-                "Download {} hit recoverable yt-dlp error ({}), auto-retrying cleanly without subtitles/thumbnails",
+                "Download {} hit recoverable yt-dlp error ({}), auto-retrying cleanly",
                 record.id,
                 raw_error
             );
@@ -541,12 +594,69 @@ pub async fn execute_ytdlp_download(
                 extract_subtitles: false,
                 subtitle_langs: "",
                 embed_thumbnails: false,
+                embed_metadata: false,
+                sponsorblock_enabled: false,
+                cookies_browser: if cookie_err {
+                    None
+                } else {
+                    cookies_browser_owned.as_deref()
+                },
+                archive_path: archive_path_owned.as_deref(),
                 clip_start: clip_start.as_deref(),
                 clip_end: clip_end.as_deref(),
                 extra_headers: &extra_headers,
                 use_aria2: !downloader_err,
             };
             outcome = run_ytdlp_pass(&app, &repo, &record, &cancel_token, &pass2_opts).await?;
+        }
+    }
+
+    // Self-Healing Pass 3: Auto-update managed yt-dlp on known YouTube/extractor/anti-bot errors and retry once
+    if auto_update_ytdlp {
+        if let PassOutcome::Failed { ref raw_error, .. } = outcome {
+            let lower = raw_error.to_lowercase();
+            let extractor_outdated = lower.contains("unable to extract")
+                || lower.contains("http error 403")
+                || lower.contains("403: forbidden")
+                || lower.contains("nsig")
+                || lower.contains("sabr")
+                || lower.contains("jsinterp")
+                || lower.contains("po token")
+                || lower.contains("sign in to confirm");
+
+            if extractor_outdated && !cancel_token.is_cancelled() {
+                if let Some(app_data_dir) = app.as_ref().and_then(|h| h.path().app_data_dir().ok()) {
+                    tracing::info!(
+                        "Download {} hit extractor/403 error; auto-updating managed yt-dlp and retrying once",
+                        record.id
+                    );
+                    let client = reqwest::Client::new();
+                    let mgr = crate::toolchain::ToolchainManager::new(app_data_dir);
+                    if mgr.install_tool("yt-dlp", &client, app.as_ref()).await.is_ok() {
+                        let refreshed_bin = crate::resolver::media::ytdlp_path();
+                        let pass3_opts = YtdlpRunOptions {
+                            ytdlp_bin: &refreshed_bin,
+                            target_url: &target_url,
+                            dest_str: &dest_str,
+                            fmt_spec: &fmt_spec,
+                            convert_to_audio,
+                            audio_format: &audio_format,
+                            extract_subtitles: false,
+                            subtitle_langs: "",
+                            embed_thumbnails: false,
+                            embed_metadata,
+                            sponsorblock_enabled: false,
+                            cookies_browser: cookies_browser_owned.as_deref(),
+                            archive_path: archive_path_owned.as_deref(),
+                            clip_start: clip_start.as_deref(),
+                            clip_end: clip_end.as_deref(),
+                            extra_headers: &extra_headers,
+                            use_aria2: false,
+                        };
+                        outcome = run_ytdlp_pass(&app, &repo, &record, &cancel_token, &pass3_opts).await?;
+                    }
+                }
+            }
         }
     }
 

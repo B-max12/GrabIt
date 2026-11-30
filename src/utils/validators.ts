@@ -141,6 +141,14 @@ export const appSettingsSchema = z.object({
   aria2Enabled: z.boolean().optional(),
   aria2Connections: z.number().int().min(1).max(32).optional(),
   aria2SplitSizeMb: z.number().int().min(1).max(50).optional(),
+  extractSubtitles: z.boolean().optional(),
+  subtitleLanguages: z.string().optional(),
+  embedThumbnails: z.boolean().optional(),
+  embedMetadata: z.boolean().optional(),
+  sponsorblockEnabled: z.boolean().optional(),
+  cookiesBrowser: z.string().optional(),
+  useDownloadArchive: z.boolean().optional(),
+  autoUpdateYtdlpOnError: z.boolean().optional(),
 });
 
 // Used by Settings → Advanced → Import Settings (real, validated).

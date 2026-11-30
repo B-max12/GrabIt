@@ -109,6 +109,20 @@ pub struct AppSettings {
     pub aria2_connections: u32,
     #[serde(default = "default_aria2_split_size")]
     pub aria2_split_size_mb: u32,
+    #[serde(default)]
+    pub cookies_browser: String,
+    #[serde(default)]
+    pub sponsorblock_enabled: bool,
+    #[serde(default = "default_true")]
+    pub embed_metadata: bool,
+    #[serde(default)]
+    pub use_download_archive: bool,
+    #[serde(default = "default_true")]
+    pub auto_update_ytdlp_on_error: bool,
+}
+
+fn default_true() -> bool {
+    true
 }
 
 fn default_aria2_connections() -> u32 {
@@ -186,6 +200,11 @@ impl Default for AppSettings {
             aria2_enabled: false,
             aria2_connections: 16,
             aria2_split_size_mb: 1,
+            cookies_browser: String::new(),
+            sponsorblock_enabled: false,
+            embed_metadata: true,
+            use_download_archive: false,
+            auto_update_ytdlp_on_error: true,
         }
     }
 }

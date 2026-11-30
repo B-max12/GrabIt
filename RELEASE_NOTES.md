@@ -1,29 +1,24 @@
-# Grabit v2.8.0
+# Grabit v2.9.0
 
-The full cross-platform & IDM-grade upgrade release: automated multi-OS CI/CD builds, in-app GitHub release updater, universal HLS/DASH stream sniffer with master playlist quality parsing, Windows silent-subprocess hardening, and Chrome Web Store / Firefox AMO store-ready packaging.
+Pro media extraction upgrade: 1-click browser cookie sync, self-healing `yt-dlp` auto-update on anti-bot/403 errors, SponsorBlock & metadata/chapter embedding, multi-URL batch & channel downloading with archive deduplication, and complete Chrome Web Store / Firefox AMO submission packages.
 
-## What's New in v2.8.0
+## What's New in v2.9.0
 
-### Automated Multi-OS Releases & CI
-- Added `.github/workflows/release.yml` to automatically build and publish **Windows (NSIS `.exe` installer, `.msi`, and portable `.zip`)**, **Linux (`.deb`, `.AppImage`, `.tar.gz`)**, **macOS (`.dmg`)**, browser extension packages, and `SHA256SUMS.txt` on every tag push.
-- Added `.github/workflows/ci.yml` running frontend, extension, and native Rust tests on both Ubuntu and Windows runners.
+### 1-Click Browser Cookie Sync (`yt-dlp`)
+- Added **Browser Cookie Sync** in **Settings → Media Engine** (`Chrome`, `Brave`, `Firefox`, `Edge`, `Chromium`) to unlock private, age-restricted, Instagram, TikTok, and logged-in videos across 1,800+ sites.
+- Includes automatic Pass 2 recovery: if a browser cookie database is locked or unavailable, Grabit retries cleanly without failing the download.
 
-### In-App Auto-Updater
-- Added a built-in **Check for Updates** command (`check_for_updates`) in **About** that queries GitHub Releases, compares semantic versions, selects the matching OS installer, and lets you download the update directly inside Grabit in 1 click.
+### Self-Healing `yt-dlp` Auto-Update on Extractor Errors
+- Added **Auto-Update yt-dlp on Extractor Error** (enabled by default): if YouTube or another site triggers an extractor/anti-bot/HTTP 403/SABR error, Grabit automatically updates its managed `yt-dlp` binary and retries once.
 
-### Universal HLS / DASH Stream Sniffer (Extension v2.8.0)
-- Upgraded the cross-iframe `webRequest` sniffer to parse `#EXT-X-STREAM-INF` master playlists and surface individual HLS quality variants (`1080p`, `720p`, `480p`, etc.) directly in the floating Grab Bar on any website.
-- Captures `Origin` alongside `Referer` and `Cookie` headers for protected streams and filters out DASH/HLS micro-segments and byte-range chunks.
-- Always merges live sniffed HLS, DASH, and direct streams into the Grab Bar dropdown for both video and audio players.
+### Pro Media Controls
+- **SponsorBlock**: Automatically cut sponsor & self-promo segments from YouTube videos (`--sponsorblock-remove sponsor,selfpromo,interaction`).
+- **Embed Metadata & Chapters**: Automatically embeds title, artist, album tags, and chapter markers (`--embed-metadata --embed-chapters`) alongside cover art/thumbnails and subtitles.
 
-### Chrome Web Store & Firefox AMO Store-Ready Packaging
-- Added `npm --prefix browser-extension run package:stores` (`build.mjs --store`), which automatically strips the dev-only `key` field for Chrome Web Store and includes Mozilla AMO `data_collection_permissions: { required: ["none"] }`.
-- Added [docs/STORE_PUBLISHING.md](docs/STORE_PUBLISHING.md) with store listing copy, permission justifications, and submission steps.
+### Multi-URL Batch, Channel & Duplicate Archive Support
+- Paste multiple URLs at once in **Add Download** to reveal a 1-click **Queue All (N)** batch bar.
+- Added YouTube Channel (`/@handle`, `/channel/`, `/c/`, `/user/`) and TikTok profile detection in the Playlist/Batch downloader.
+- Added **Skip Already Downloaded Videos (Archive)** (`--download-archive`) so re-running playlists or channels only grabs new uploads.
 
-### Windows Hardening
-- Applied `CREATE_NO_WINDOW` (`0x08000000`) to all background `yt-dlp`, `ffmpeg`, and `aria2c` spawns on Windows so downloads and media probes never flash console windows.
-
-## Verification
-- Browser Extension: Typecheck + 5/5 tests + store zip packaging passing.
-- Frontend: `tsc --noEmit` + 82/82 Vitest tests passing.
-- Rust Backend: 71/71 release tests passing.
+### Chrome Web Store & Firefox AMO Store Packages
+- Updated extension to `v2.9.0` and generated ready-to-upload store packages (`grabit-chrome-webstore-v2.9.0.zip`, `grabit-firefox-amo-v2.9.0.zip`, and `grabit-firefox-amo-source-v2.9.0.zip`).

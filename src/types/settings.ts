@@ -65,6 +65,11 @@ export interface Settings {
   extractSubtitles?: boolean;
   subtitleLanguages?: string;
   embedThumbnails?: boolean;
+  embedMetadata?: boolean;
+  sponsorblockEnabled?: boolean;
+  cookiesBrowser?: string;
+  useDownloadArchive?: boolean;
+  autoUpdateYtdlpOnError?: boolean;
   toolchainPromptDismissed?: boolean;
   // Post-download automation
   autoExtractArchives?: boolean;
@@ -119,6 +124,11 @@ export const DEFAULT_SETTINGS: Settings = {
   aria2Enabled: false,
   aria2Connections: 16,
   aria2SplitSizeMb: 5,
+  embedMetadata: true,
+  sponsorblockEnabled: false,
+  cookiesBrowser: "",
+  useDownloadArchive: false,
+  autoUpdateYtdlpOnError: true,
   autoExtractArchives: false,
   autoExtractDeleteArchive: false,
   postDownloadScript: "",

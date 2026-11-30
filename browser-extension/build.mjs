@@ -101,6 +101,29 @@ async function buildBundle() {
       zipDirectory(stageDir, join(storeDir, outName));
       rmSync(stageDir, { recursive: true, force: true });
     }
+
+    // Also package clean source archive required by Mozilla AMO for bundled TypeScript extensions
+    const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+    const srcZip = join(storeDir, `grabit-firefox-amo-source-v${pkg.version || "2.9.0"}.zip`);
+    execFileSync(
+      pythonCmd,
+      [
+        "-c",
+        `import os, sys, zipfile
+src_dir, dst_zip = sys.argv[1], sys.argv[2]
+skip = {'node_modules', 'dist', 'dist-chrome', 'dist-firefox', 'dist-store', '.git'}
+with zipfile.ZipFile(dst_zip, 'w', zipfile.ZIP_DEFLATED) as zf:
+    for root, dirs, files in os.walk(src_dir):
+        dirs[:] = [d for d in sorted(dirs) if d not in skip]
+        for f in sorted(files):
+            full = os.path.join(root, f)
+            rel = os.path.relpath(full, src_dir)
+            zf.write(full, rel)`,
+        resolve("."),
+        srcZip,
+      ],
+      { stdio: "inherit" }
+    );
     console.log(`Packaged Store submissions -> ${storeDir}`);
   }
 

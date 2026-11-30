@@ -94,7 +94,9 @@ export function AddDownloadDialog() {
       trimmed.includes("list=") ||
       trimmed.includes("/playlist") ||
       trimmed.includes("/sets/") ||
-      trimmed.includes("/album/")
+      trimmed.includes("/album/") ||
+      /youtube\.com\/(@|channel\/|c\/|user\/)/i.test(trimmed) ||
+      (/tiktok\.com\/@/i.test(trimmed) && !trimmed.includes("/video/"))
     ) {
       setIsPlaylist(true);
       if (isTauri()) {
@@ -516,6 +518,60 @@ export function AddDownloadDialog() {
     }
   };
 
+  const batchUrls = Array.from(
+    new Set(
+      (url.match(/https?:\/\/[^\s"'<>)\]}]+/gi) ?? []).map((u) => u.replace(/&amp;/g, "&"))
+    )
+  );
+  const isMultiUrl = batchUrls.length >= 2;
+
+  const handleQueueBatchUrls = async () => {
+    if (batchUrls.length < 2) return;
+    setBusy(true);
+    let queuedCount = 0;
+    try {
+      for (const itemUrl of batchUrls) {
+        let inferredName = "download";
+        try {
+          const seg = new URL(itemUrl).pathname.split("/").filter(Boolean).pop();
+          if (seg) inferredName = decodeURIComponent(seg);
+        } catch {
+          /* ignore */
+        }
+        const isMediaSite =
+          /youtube\.com|youtu\.be|vimeo\.com|tiktok\.com|instagram\.com|twitter\.com|x\.com|reddit\.com|twitch\.tv|soundcloud\.com|facebook\.com|dailymotion\.com/i.test(
+            itemUrl
+          );
+        await queue({
+          source: isMediaSite
+            ? {
+                kind: "mediaExtractor",
+                url: itemUrl,
+                formatSpec: "bv*+ba/b",
+                convertToAudio: false,
+              }
+            : { kind: "direct", url: itemUrl },
+          destinationDir: destinationDir ?? defaultPath,
+          filename: isMediaSite ? `${inferredName}.mp4` : inferredName,
+        });
+        queuedCount++;
+      }
+      toast({
+        title: `Queued ${queuedCount} downloads`,
+        description: "All pasted URLs have been added to your download queue.",
+      });
+      setOpen(false);
+    } catch (err) {
+      toast({
+        title: "Batch queue failed",
+        description: tauriCommandError(err).message,
+        variant: "error",
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -555,7 +611,35 @@ export function AddDownloadDialog() {
             </Button>
           </div>
 
-          {isPlaylist && (
+          {isMultiUrl && (
+            <div className="flex items-center justify-between gap-3 p-3 rounded-lg border border-accent/30 bg-accent/10">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="p-1.5 rounded-md bg-accent/20 text-accent shrink-0">
+                  <Layers className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-text-primary">
+                    {batchUrls.length} URLs Detected
+                  </p>
+                  <p className="text-[11px] text-text-muted truncate">
+                    Queue all pasted links at once for batch downloading.
+                  </p>
+                </div>
+              </div>
+              <Button
+                type="button"
+                variant="default"
+                size="sm"
+                className="h-7 text-xs shrink-0"
+                disabled={busy}
+                onClick={() => void handleQueueBatchUrls()}
+              >
+                {busy ? "Queueing…" : `Queue All (${batchUrls.length})`}
+              </Button>
+            </div>
+          )}
+
+          {isPlaylist && !isMultiUrl && (
             <div className="flex items-center justify-between gap-3 p-3 rounded-lg border border-accent/30 bg-accent/10">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="p-1.5 rounded-md bg-accent/20 text-accent shrink-0">

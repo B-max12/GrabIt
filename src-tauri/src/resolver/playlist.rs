@@ -33,14 +33,24 @@ pub fn is_playlist_url(url_str: &str) -> bool {
         let host = u.host_str().unwrap_or("").to_lowercase();
         let path = u.path().to_lowercase();
 
-        // YouTube playlist or video with list parameter
+        // YouTube playlist, channel, or video with list parameter
         if host.contains("youtube.com") || host.contains("youtu.be") {
-            if path.contains("/playlist") {
+            if path.contains("/playlist")
+                || path.starts_with("/@")
+                || path.starts_with("/channel/")
+                || path.starts_with("/c/")
+                || path.starts_with("/user/")
+            {
                 return true;
             }
             if u.query_pairs().any(|(k, _)| k == "list") {
                 return true;
             }
+        }
+
+        // TikTok creator profile (not a single video)
+        if host.contains("tiktok.com") && path.starts_with("/@") && !path.contains("/video/") {
+            return true;
         }
 
         // SoundCloud playlist/album set
