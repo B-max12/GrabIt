@@ -21,7 +21,7 @@ impl Resolver for DirectResolver {
                     .map_or(false, |cd| cd.to_lowercase().contains("attachment"));
                 if !is_attachment {
                     return Err(crate::errors::GrabitError::UnsupportedResource(
-                        "The URL points to a webpage, not a direct download or media stream.".to_string(),
+                        "This webpage loads media dynamically with JavaScript (or is a homepage). Open the specific video in your browser, press Play, and click the Grabit Browser Extension to capture the live stream.".to_string(),
                     ));
                 }
             }

@@ -843,6 +843,17 @@ export function AddDownloadDialog() {
                 {errorDetails || "Live streams without a fixed end or unsupported stream protocols cannot be downloaded."}
               </p>
               <div className="flex items-center gap-2 pt-1 flex-wrap">
+                {url.trim() && (
+                  <Button
+                    type="button"
+                    variant="default"
+                    size="sm"
+                    className="h-7 text-xs"
+                    onClick={() => window.open(url.trim(), "_blank", "noreferrer")}
+                  >
+                    Open in Browser to Capture Stream
+                  </Button>
+                )}
                 <Button
                   type="button"
                   variant="outline"
