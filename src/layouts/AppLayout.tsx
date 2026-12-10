@@ -9,6 +9,7 @@ import { PlaylistDialog } from "@/components/dialogs/PlaylistDialog";
 import { TorrentDialog } from "@/components/dialogs/TorrentDialog";
 import { ToolchainSetupDialog } from "@/components/dialogs/ToolchainSetupDialog";
 import { ClipboardToast } from "@/components/common/ClipboardToast";
+import { LinkCollectorDrawer } from "@/components/collector/LinkCollectorDrawer";
 import { ShortcutsOverlay } from "@/components/common/ShortcutsOverlay";
 import { Toaster } from "@/components/ui/toaster";
 import { useUiStore } from "@/stores/uiStore";
@@ -56,6 +57,7 @@ export default function AppLayout() {
       <PlaylistDialog />
       <TorrentDialog />
       <ClipboardToast />
+      <LinkCollectorDrawer />
       <ShortcutsOverlay />
       <ToolchainSetupDialog />
       <Toaster />

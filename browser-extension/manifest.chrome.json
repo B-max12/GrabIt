@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Grabit",
-  "version": "2.9.0",
+  "version": "3.0.0",
   "author": "B-max12",
   "homepage_url": "https://aurlabs.online/",
   "description": "Downloads, refined. Auto-catch downloads, universal HLS/DASH stream sniffer & 1,800+ sites with Grabit.",

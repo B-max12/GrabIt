@@ -1,4 +1,5 @@
 pub mod browser;
+pub mod converter;
 pub mod downloads;
 pub mod playlist;
 pub mod queue;
@@ -12,6 +13,7 @@ pub mod webremote;
 pub mod plugins;
 
 pub use browser::*;
+pub use converter::*;
 pub use downloads::*;
 pub use playlist::*;
 pub use queue::*;

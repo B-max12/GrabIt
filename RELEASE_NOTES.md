@@ -1,24 +1,25 @@
-# Grabit v2.9.0
+# Grabit v3.0.0
 
-Pro media extraction upgrade: 1-click browser cookie sync, self-healing `yt-dlp` auto-update on anti-bot/403 errors, SponsorBlock & metadata/chapter embedding, multi-URL batch & channel downloading with archive deduplication, and complete Chrome Web Store / Firefox AMO submission packages.
+A major leap beyond traditional download managers: Grabit v3.0.0 introduces a **Headless CDP Stream Sniffer**, a **JDownloader-style Link Collector Drawer**, and a **Built-In FFmpeg Media Converter & Smart Compressor**.
 
-## What's New in v2.9.0
+## What's New in v3.0.0
 
-### 1-Click Browser Cookie Sync (`yt-dlp`)
-- Added **Browser Cookie Sync** in **Settings → Media Engine** (`Chrome`, `Brave`, `Firefox`, `Edge`, `Chromium`) to unlock private, age-restricted, Instagram, TikTok, and logged-in videos across 1,800+ sites.
-- Includes automatic Pass 2 recovery: if a browser cookie database is locked or unavailable, Grabit retries cleanly without failing the download.
+### 1. Headless CDP Stream Sniffer (`Deep Sniff`)
+- Paste **any JavaScript-rendered streaming webpage** into **Add Download** and click **Deep Sniff (Headless Browser)** (or the radar icon beside Analyze).
+- Grabit launches your locally installed Chromium-family browser (Chrome, Brave, Edge, or Chromium) silently in `--headless=new` mode over Chrome DevTools Protocol, auto-attaches to cross-origin embedded player iframes (`Target.setAutoAttach`), nudges click-to-play players, intercepts live **HLS (`.m3u8`)**, **DASH (`.mpd`)**, and direct **MP4/WebM/MP3** streams, unpacks HLS master playlist resolutions (`1080p`, `720p`, `480p`), and cleans up the headless session automatically.
 
-### Self-Healing `yt-dlp` Auto-Update on Extractor Errors
-- Added **Auto-Update yt-dlp on Extractor Error** (enabled by default): if YouTube or another site triggers an extractor/anti-bot/HTTP 403/SABR error, Grabit automatically updates its managed `yt-dlp` binary and retries once.
+### 2. Link Collector Drawer (`Ctrl+Shift+L`)
+- Lightweight JDownloader-style **Link Collector** accessible from the TopBar (with live badge counter) or `Ctrl+Shift+L`.
+- Automatically collects and deduplicates copied links in the background (toggleable), classifies videos, audio, playlists, magnets, and files, supports bulk pasting 50+ URLs at once, inline filename editing, category filtering, destination folder selection, and 1-click **Queue** or **Download All**.
 
-### Pro Media Controls
-- **SponsorBlock**: Automatically cut sponsor & self-promo segments from YouTube videos (`--sponsorblock-remove sponsor,selfpromo,interaction`).
-- **Embed Metadata & Chapters**: Automatically embeds title, artist, album tags, and chapter markers (`--embed-metadata --embed-chapters`) alongside cover art/thumbnails and subtitles.
+### 3. Built-In FFmpeg Converter & Smart Compressor
+- Open **Convert / Compress...** from the action menu on any completed download:
+  - **Extract Audio**: MP3 320k, M4A AAC 256k, Lossless FLAC, WAV PCM
+  - **Convert Video**: Universal MP4 (H.264 + AAC faststart), WebM (VP9 + Opus), Lossless MKV Remux
+  - **Smart Target-Size Compression**: Auto-calculates exact video bitrate to fit **Discord Mini (≤ 8 MB)**, **Discord / Email (≤ 25 MB)**, or **WhatsApp / Share (≤ 50 MB)**
+  - **Optional Trim Clip** (`Start` → `End` timestamps) with live FFmpeg progress bar and 1-click **Open Output** / **Show in Folder**.
 
-### Multi-URL Batch, Channel & Duplicate Archive Support
-- Paste multiple URLs at once in **Add Download** to reveal a 1-click **Queue All (N)** batch bar.
-- Added YouTube Channel (`/@handle`, `/channel/`, `/c/`, `/user/`) and TikTok profile detection in the Playlist/Batch downloader.
-- Added **Skip Already Downloaded Videos (Archive)** (`--download-archive`) so re-running playlists or channels only grabs new uploads.
-
-### Chrome Web Store & Firefox AMO Store Packages
-- Updated extension to `v2.9.0` and generated ready-to-upload store packages (`grabit-chrome-webstore-v2.9.0.zip`, `grabit-firefox-amo-v2.9.0.zip`, and `grabit-firefox-amo-source-v2.9.0.zip`).
+## Verification
+- Browser Extension (`v3.0.0`): Typecheck, unit tests, and Chrome Web Store / Firefox AMO store zips passing.
+- Frontend: `tsc --noEmit`, Vite production build, and all Vitest tests (including `collectorStore` tests) passing.
+- Rust Backend: All release unit tests (including new CDP sniffer & FFmpeg converter tests) passing.

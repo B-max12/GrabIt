@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Copy, Download, X } from "lucide-react";
+import { Copy, Download, Inbox, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { listen } from "@tauri-apps/api/event";
 import { useUiStore } from "@/stores/uiStore";
+import { useCollectorStore } from "@/stores/collectorStore";
+import { toast } from "@/stores/notificationStore";
 import { isTauri } from "@/services/tauri";
 
 export const ClipboardToast: React.FC = () => {
@@ -19,6 +21,12 @@ export const ClipboardToast: React.FC = () => {
     const unlistenPromise = listen<{ url: string }>("clipboard:url-detected", (event) => {
       const url = event.payload.url;
       setDetectedUrl(url);
+
+      // Silently archive into Link Collector when auto-collect is enabled
+      const collector = useCollectorStore.getState();
+      if (collector.autoCollectClipboard) {
+        collector.addUrls(url);
+      }
 
       if (timeoutId) clearTimeout(timeoutId);
       timeoutId = window.setTimeout(() => {
@@ -85,6 +93,19 @@ export const ClipboardToast: React.FC = () => {
           className="h-6 text-xs text-text-muted"
         >
           Dismiss
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            useCollectorStore.getState().addUrls(detectedUrl);
+            useCollectorStore.getState().setDrawerOpen(true);
+            toast({ title: "Opened in Link Collector" });
+            setDetectedUrl(null);
+          }}
+          className="h-6 text-xs flex items-center gap-1"
+        >
+          <Inbox className="w-3 h-3" /> Collector
         </Button>
         <Button
           variant="default"

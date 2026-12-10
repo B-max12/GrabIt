@@ -10,6 +10,7 @@ import {
   Pause,
   Play,
   Trash2,
+  Wand2,
   X,
 } from "lucide-react";
 import {
@@ -21,6 +22,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { ConvertMediaDialog } from "@/components/dialogs/ConvertMediaDialog";
 import { SpeedLimitDialog } from "./SpeedLimitDialog";
 import { useDownloadStore } from "@/stores/downloadStore";
 import { useQueueStore } from "@/stores/queueStore";
@@ -37,6 +39,11 @@ export function DownloadActionsMenu({ download }: { download: Download }) {
   const moveToQueue = useQueueStore((s) => s.moveToQueue);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [speedLimitOpen, setSpeedLimitOpen] = useState(false);
+  const [convertOpen, setConvertOpen] = useState(false);
+
+  const fullFilePath = download.destinationPath.endsWith(download.filename)
+    ? download.destinationPath
+    : `${download.destinationPath}/${download.filename}`;
 
   const copy = async (text: string, label: string) => {
     try {
@@ -102,6 +109,11 @@ export function DownloadActionsMenu({ download }: { download: Download }) {
           >
             <FolderOpen className="h-4 w-4" /> Open Folder
           </DropdownMenuItem>
+          {download.status === "completed" && (
+            <DropdownMenuItem onClick={() => setConvertOpen(true)}>
+              <Wand2 className="h-4 w-4 text-accent" /> Convert / Compress...
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onClick={() => void copy(download.url, "URL")}>
             <Copy className="h-4 w-4" /> Copy URL
           </DropdownMenuItem>
@@ -154,6 +166,13 @@ export function DownloadActionsMenu({ download }: { download: Download }) {
         open={speedLimitOpen}
         onOpenChange={setSpeedLimitOpen}
         download={download}
+      />
+
+      <ConvertMediaDialog
+        open={convertOpen}
+        onOpenChange={setConvertOpen}
+        filePath={fullFilePath}
+        filename={download.filename}
       />
     </>
   );

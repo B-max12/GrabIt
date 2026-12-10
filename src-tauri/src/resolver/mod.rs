@@ -1,5 +1,6 @@
 pub mod academia;
 pub mod archive;
+pub mod cdp;
 pub mod cloud;
 pub mod dash;
 pub mod direct;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BookOpen, FolderOpen, Layers, ListVideo, Loader2, Scissors, SearchX, ShieldAlert, Shield, ChevronDown, ChevronUp } from "lucide-react";
+import { BookOpen, FolderOpen, Layers, ListVideo, Loader2, Radar, Scissors, SearchX, ShieldAlert, Shield, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RadioGroup } from "@/components/ui/radio-group";
@@ -15,7 +15,7 @@ import { useUiStore } from "@/stores/uiStore";
 import { useDownloadStore } from "@/stores/downloadStore";
 import { useSettingsStore } from "@/stores/settingsStore";
 import { toast } from "@/stores/notificationStore";
-import { analyzeUrl, type AnalyzedFormat, type AnalyzedResource } from "@/services/resolverService";
+import { analyzeUrl, deepSniffUrl, type AnalyzedFormat, type AnalyzedResource } from "@/services/resolverService";
 import { checkPlaylistUrl } from "@/services/playlistService";
 import { checkDuplicate, type DuplicateCheckResult } from "@/services/downloadService";
 import { DuplicateWarningDialog } from "@/components/dialogs/DuplicateWarningDialog";
@@ -26,7 +26,7 @@ import { formatBytes } from "@/utils/formatBytes";
 import { formatDuration } from "@/utils/formatDuration";
 import { cn } from "@/lib/utils";
 
-type Phase = "idle" | "analyzing" | "found" | "notfound" | "protected" | "unsupported";
+type Phase = "idle" | "analyzing" | "sniffing" | "found" | "notfound" | "protected" | "unsupported";
 
 export function AddDownloadDialog() {
   const open = useUiStore((s) => s.addDialogOpen);
@@ -267,6 +267,38 @@ export function AddDownloadDialog() {
         setPhase("idle");
         setError(cmdErr.message);
       }
+    }
+  };
+
+  const handleDeepSniff = async () => {
+    const rawUrl = extractUrlFromInput(url);
+    if (!rawUrl || !httpUrlSchema.safeParse(rawUrl).success) {
+      setError("Enter a valid http(s):// video webpage URL first.");
+      return;
+    }
+    setError(null);
+    setErrorDetails(null);
+    setPhase("sniffing");
+    try {
+      const res = await deepSniffUrl(rawUrl);
+      setResource(res);
+      const recommended = res.formats.find((f) => f.tag === "Recommended") ?? res.formats[0];
+      setSelectedFormatId(recommended?.id ?? "");
+      setCustomFilename(res.filename);
+      setPhase("found");
+      toast({
+        title: `Intercepted ${res.formats.length} live stream${res.formats.length > 1 ? "s" : ""}`,
+        description: res.title,
+      });
+    } catch (err) {
+      const cmdErr = tauriCommandError(err);
+      setErrorDetails(cmdErr.message);
+      setPhase("unsupported");
+      toast({
+        title: "Headless Deep Sniff found no live stream",
+        description: cmdErr.message,
+        variant: "error",
+      });
     }
   };
 
@@ -599,7 +631,7 @@ export function AddDownloadDialog() {
             <Button
               className="shrink-0"
               onClick={() => void analyze()}
-              disabled={phase === "analyzing" || !url.trim() || busy}
+              disabled={phase === "analyzing" || phase === "sniffing" || !url.trim() || busy}
             >
               {phase === "analyzing" ? (
                 <>
@@ -608,6 +640,18 @@ export function AddDownloadDialog() {
               ) : (
                 "Analyze"
               )}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="shrink-0"
+              title="Deep Sniff JS Page (Headless Browser)"
+              aria-label="Deep Sniff JS Page (Headless Browser)"
+              onClick={() => void handleDeepSniff()}
+              disabled={phase === "analyzing" || phase === "sniffing" || !url.trim() || busy}
+            >
+              <Radar className="h-4 w-4 text-accent" />
             </Button>
           </div>
 
@@ -821,6 +865,19 @@ export function AddDownloadDialog() {
             </div>
           )}
 
+          {phase === "sniffing" && (
+            <div className="flex flex-col items-center justify-center py-12 text-center text-sm text-muted-foreground space-y-2">
+              <div className="relative flex items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin text-accent" />
+                <Radar className="absolute h-4 w-4 text-accent" />
+              </div>
+              <p className="font-medium text-foreground">Headless Browser Deep Sniffing…</p>
+              <p className="text-xs max-w-sm">
+                Rendering JavaScript &amp; embedded iframes in the background to capture live HLS (.m3u8), DASH (.mpd), and direct video streams (up to 12s).
+              </p>
+            </div>
+          )}
+
           {phase === "protected" && (
             <div className="rounded-lg border border-warning/40 bg-warning/5 p-4 text-sm">
               <div className="flex items-center gap-2 font-medium text-warning">
@@ -848,15 +905,28 @@ export function AddDownloadDialog() {
                     type="button"
                     variant="default"
                     size="sm"
+                    className="h-7 text-xs gap-1.5"
+                    disabled={busy}
+                    onClick={() => void handleDeepSniff()}
+                  >
+                    <Radar className="h-3.5 w-3.5" />
+                    Deep Sniff (Headless Browser)
+                  </Button>
+                )}
+                {url.trim() && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
                     className="h-7 text-xs"
                     onClick={() => window.open(url.trim(), "_blank", "noreferrer")}
                   >
-                    Open in Browser to Capture Stream
+                    Open in Browser
                   </Button>
                 )}
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="ghost"
                   size="sm"
                   className="h-7 text-xs"
                   disabled={busy}
@@ -878,6 +948,19 @@ export function AddDownloadDialog() {
                 {errorDetails || "The server returned 404 or no downloadable resources could be identified at this address."}
               </p>
               <div className="flex items-center gap-2 pt-1 flex-wrap">
+                {url.trim() && (
+                  <Button
+                    type="button"
+                    variant="default"
+                    size="sm"
+                    className="h-7 text-xs gap-1.5"
+                    disabled={busy}
+                    onClick={() => void handleDeepSniff()}
+                  >
+                    <Radar className="h-3.5 w-3.5" />
+                    Deep Sniff (Headless Browser)
+                  </Button>
+                )}
                 <Button
                   type="button"
                   variant="outline"

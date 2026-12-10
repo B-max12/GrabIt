@@ -1,6 +1,6 @@
 [package]
 name = "grabit"
-version = "2.9.0"
+version = "3.0.0"
 description = "Downloads, refined. A modern, privacy-first download manager."
 edition = "2021"
 
